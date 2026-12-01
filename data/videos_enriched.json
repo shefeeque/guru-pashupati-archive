@@ -2,11 +2,11 @@
  "channel": "Guru Pashupati",
  "channel_id": "UCnB493fAJ45tqTfhzdVq8Lg",
  "subscriber_count": 313000,
- "extracted_at": "2026-12-02T03:33:23.077150",
+ "extracted_at": "2026-12-02T03:36:52.639611",
  "total_videos": 215,
  "public_videos": 215,
  "unavailable_videos": 0,
- "with_transcript": 21,
+ "with_transcript": 70,
  "videos": [
   {
    "id": "K5dJL3pHd7A",
@@ -970,7 +970,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "x3c-jAPJCS4",
@@ -1000,7 +1000,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "adyMDmQ7OWU",
@@ -1037,7 +1037,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "p9Smg9aq35k",
@@ -1068,7 +1068,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "baYj3EVMDiE",
@@ -1095,7 +1095,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "E4o-qtc3CHc",
@@ -1132,7 +1132,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "ShKn2hQdQvY",
@@ -1169,7 +1169,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "Oe-kfS2ywXc",
@@ -1206,7 +1206,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "hw_920zipY4",
@@ -1243,7 +1243,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "mWDD3mU53aI",
@@ -1271,7 +1271,7 @@
    ],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "UvG8XcQFqlk",
@@ -1377,7 +1377,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "4hg70DaKib8",
@@ -1403,7 +1403,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "BQ8kKCrcGSg",
@@ -1426,7 +1426,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "NV--mAwgGIs",
@@ -1448,7 +1448,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": true,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "PTCBCJwGnQk",
@@ -1479,7 +1479,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "RVe_NE1zrjM",
@@ -1523,7 +1523,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "scFvX8dyh9g",
@@ -1555,7 +1555,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "MCbERAh0iyE",
@@ -1577,7 +1577,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "E4vtqyj8Edg",
@@ -1605,7 +1605,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "V2Ji_RMQsiA",
@@ -1636,7 +1636,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "cdk7gO4Gago",
@@ -1671,7 +1671,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "EbboPSc7ArU",
@@ -1708,7 +1708,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "PcLeysa_c4s",
@@ -1741,7 +1741,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "pn4aW9BqxhQ",
@@ -1768,7 +1768,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "gUyr2L1R8LA",
@@ -1805,7 +1805,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "z-6x_a07jvM",
@@ -1833,7 +1833,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "ZXQBg5fjS5I",
@@ -1870,7 +1870,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "bSLwcrlFcPw",
@@ -1907,7 +1907,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": true,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "8gbdzMmUc1Q",
@@ -1942,7 +1942,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "ab9bu146xi0",
@@ -2007,7 +2007,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "uYg3JsaofQo",
@@ -2118,7 +2118,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "J1oRNIgHJ34",
@@ -2140,7 +2140,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": true,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "5cuRr8ElKZM",
@@ -2191,7 +2191,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "X_LQCiYuqGg",
@@ -2214,7 +2214,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": true,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "Bo-PYwRYblE",
@@ -2317,7 +2317,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "UVjB8HyOaIE",
@@ -2355,7 +2355,7 @@
    ],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "M5kiHjWYpYk",
@@ -2400,7 +2400,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "xZCo5JJjV8Q",
@@ -2422,7 +2422,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "1eDFUAdwZHI",
@@ -2448,7 +2448,7 @@
    ],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "vyG2NTlZdVc",
@@ -2485,7 +2485,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "W4fc28H2gZA",
@@ -2508,7 +2508,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "oyQn062F9hg",
@@ -2530,7 +2530,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "Vh_D5LXBS7g",
@@ -2552,7 +2552,7 @@
    "playlists": [],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "v7-b9JL32E8",
@@ -2576,7 +2576,7 @@
    ],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "6GZCh-SccWw",
@@ -2622,7 +2622,7 @@
    ],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "0T7OItlGBFg",
@@ -2646,7 +2646,7 @@
    ],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "Fc9vCxTdbZU",
@@ -2679,7 +2679,7 @@
    ],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "jiDD0qB09hQ",
@@ -2747,7 +2747,7 @@
    ],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "xGCG-obXBfo",
@@ -2771,7 +2771,7 @@
    ],
    "availability": "public",
    "is_short": false,
-   "has_transcript": false
+   "has_transcript": true
   },
   {
    "id": "QQXdVICx4ww",

@@ -10,7 +10,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "sync-data": "node ../scripts/copy-data-to-site.js",
-    "deploy": "npm run build && npx --yes wrangler pages deploy dist --project-name guru-pashupati-archive --branch main --commit-dirty=true"
+    "deploy": "npm run build && cd .. && npx --yes wrangler pages deploy site/dist --project-name guru-pashupati-archive --branch main --commit-dirty=true"
   },
   "dependencies": {
     "astro": "^4.5.0",

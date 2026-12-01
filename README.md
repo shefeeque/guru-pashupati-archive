@@ -27,8 +27,15 @@ Three steps, all resumable and cached:
 ```bash
 python3 scripts/ingest_youtube.py --playlists   # channel + playlist index -> data/channel_videos_raw.json
 python3 scripts/fetch_metadata.py               # per-video metadata -> data/metadata_cache/<id>.json
+python3 scripts/fetch_transcripts.py            # auto-captions -> data/transcripts/raw/<id>.<lang>.json3
+python3 scripts/build_transcripts.py            # -> data/transcripts/<id>.json (timestamped segments)
 python3 scripts/build_dataset.py                # -> data/videos_enriched.json + data/playlists.json
 ```
+
+`fetch_transcripts.py` is rate-limited by YouTube (HTTP 429 on the caption endpoint): it runs
+3 workers with minute-scale backoff and is fully resumable, so re-running is the way to pick
+up whatever failed. `build_transcripts.py` de-duplicates the rolling caption window and
+merges events into ~12-second passages.
 
 Then `cd site && npm run build` (its `build` script copies the data in first).
 
