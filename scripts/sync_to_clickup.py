@@ -1,418 +1,266 @@
 #!/usr/bin/env python3
 """
-ClickUp One-Way Sync Script for Guru Pashupati YouTube Repository
+Mirror the archive into ClickUp (one-way: dataset -> tasks).
 
-Phase 1 deliverable: Sync local enriched videos → ClickUp tasks.
+Each video becomes one task in the configured list, with metadata written into
+custom fields in a single PUT per task (ClickUp accepts a custom_fields array, so
+this stays inside the 100 req/min limit).
 
-Features:
-- Idempotent sync using local task map + "Official Video ID" custom field
-- Discovers custom fields from the target List
-- Creates tasks with rich metadata + sets custom fields
-- Basic rate-limit respect (100 req/min guideline)
-- Dry-run support
-- Progress logging
-
-Prerequisites:
-1. Run `python scripts/setup_clickup.py` and follow instructions
-2. Create recommended Custom Fields in the ClickUp List UI
-3. Put IDs in .env:
-   CLICKUP_API_TOKEN=...
-   CLICKUP_LIST_ID=...
-   (Optional) CLICKUP_FIELD_...= for explicit mapping
+Idempotent: tasks are matched by the "Official Video ID" field, and the mapping is
+persisted to data/clickup_task_map.json.
 
 Usage:
-    python scripts/sync_to_clickup.py [--dry-run] [--limit 50] [--verbose]
-    python scripts/sync_to_clickup.py --update-existing
+    python3 scripts/sync_to_clickup.py --dry-run
+    python3 scripts/sync_to_clickup.py
+    python3 scripts/sync_to_clickup.py --limit 20
 
-After first sync, the local data/clickup_task_map.json will track video_id → task_id
+Credentials come from .env: CLICKUP_API_TOKEN, CLICKUP_LIST_ID.
 """
 
-import os
-import json
-import time
 import argparse
+import json
+import os
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, Any, Optional, List
-from datetime import datetime
-
-import requests
-from dotenv import load_dotenv
-
-load_dotenv()
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
 TASK_MAP_FILE = DATA_DIR / "clickup_task_map.json"
+API = "https://api.clickup.com/api/v2"
 
 
-def format_date_for_clickup(date_val):
-    """Convert YYYYMMDD or ISO to ClickUp friendly (ms epoch or ISO string)."""
-    if not date_val:
-        return None
-    s = str(date_val).strip()
-    if len(s) == 8 and s.isdigit():  # YYYYMMDD
+def load_env():
+    env = {}
+    env_file = PROJECT_ROOT / ".env"
+    if env_file.exists():
+        for line in env_file.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                env[k.strip()] = v.strip().strip('"').strip("'")
+    # real environment wins
+    for k in ("CLICKUP_API_TOKEN", "CLICKUP_LIST_ID"):
+        if os.getenv(k):
+            env[k] = os.environ[k]
+    return env
+
+
+ENV = load_env()
+TOKEN = ENV.get("CLICKUP_API_TOKEN", "")
+LIST_ID = ENV.get("CLICKUP_LIST_ID", "")
+SLEEP = 0.7  # seconds between writes -> ~85 req/min
+
+# Canonical field ids for the "All Videos" list.
+# Two duplicate fields exist for Playlist and Categories (from an earlier setup run);
+# these point at the copies that actually have options. Anything wrong here can be
+# overridden with CLICKUP_FIELD_* env vars.
+FIELD_IDS = {
+    "youtube_url": "b2b31b91-9ba9-46a8-b944-70981326d5a0",
+    "official_video_id": "72caaf26-36c6-4442-a958-8fc0f2d9a1ab",
+    "upload_date": "efde7d13-36b8-4c9c-942c-c1d85d9b24df",
+    "view_count": "67db12bc-2bd6-4197-b094-2e9541ceaee6",
+    "duration_min": "19de5908-1384-4456-98c0-fcde1d9d35ac",
+    "language": "c5ee430b-c286-416f-ae20-8f1d0cac78de",
+    "source": "066c6621-9a43-4679-a68e-2043e4c3f32d",
+    "categories": "c887a911-00f6-4678-8610-f364c5b81f2f",
+    "playlist": "5f30e6cf-4e01-4270-89de-9cc8bacd735c",
+    "curation_status": "93810147-b0c7-4384-9979-f42db1b3eb45",
+    "notes": "4e52c55a-f9df-433f-8344-28d0544547bd",
+}
+
+STATUS_DONE = "4c8202f1-0325-4e88-b1ed-fbe8f612c2c8"
+SOURCE_OFFICIAL = "731f0161-d295-4138-ad03-fb7b6b813230"
+
+
+def api(method, path, payload=None, params=None):
+    url = API + path
+    if params:
+        url += "?" + urllib.parse.urlencode(params)
+    body = json.dumps(payload).encode() if payload is not None else None
+    req = urllib.request.Request(
+        url, data=body, method=method,
+        headers={"Authorization": TOKEN, "Content-Type": "application/json"},
+    )
+    for attempt in range(4):
         try:
-            from datetime import datetime
-            dt = datetime.strptime(s, "%Y%m%d")
-            return int(dt.timestamp() * 1000)
-        except:
-            return s
-    return s
-
-CLICKUP_API_BASE = "https://api.clickup.com/api/v2"
-TOKEN = os.getenv("CLICKUP_API_TOKEN", "")
-LIST_ID = os.getenv("CLICKUP_LIST_ID", "")
-
-HEADERS = {
-    "Authorization": TOKEN,
-    "Content-Type": "application/json",
-}
-
-# Optional explicit field ID overrides (recommended after first discovery)
-FIELD_MAP = {
-    "youtube_url": os.getenv("CLICKUP_FIELD_YOUTUBE_URL", ""),
-    "official_video_id": os.getenv("CLICKUP_FIELD_OFFICIAL_VIDEO_ID", ""),
-    "upload_date": os.getenv("CLICKUP_FIELD_UPLOAD_DATE", ""),
-    "view_count": os.getenv("CLICKUP_FIELD_VIEW_COUNT", ""),
-    "duration_min": os.getenv("CLICKUP_FIELD_DURATION_MIN", ""),
-    "language": os.getenv("CLICKUP_FIELD_LANGUAGE", ""),
-    "source": os.getenv("CLICKUP_FIELD_SOURCE", ""),
-    "categories": os.getenv("CLICKUP_FIELD_CATEGORIES", ""),
-    "playlist": os.getenv("CLICKUP_FIELD_PLAYLIST", ""),
-    "has_transcript": os.getenv("CLICKUP_FIELD_HAS_TRANSCRIPT", ""),
-    "curation_status": os.getenv("CLICKUP_FIELD_CURATION_STATUS", ""),
-    "notes": os.getenv("CLICKUP_FIELD_NOTES", ""),
-}
-
-RATE_LIMIT_SLEEP = 0.7  # ~85-90 requests per minute safe margin
-
-def api_request(method: str, path: str, **kwargs) -> Dict[str, Any]:
-    """Wrapper with basic rate limit handling and error reporting."""
-    url = f"{CLICKUP_API_BASE}{path}"
-    resp = requests.request(method, url, headers=HEADERS, timeout=30, **kwargs)
-    
-    if resp.status_code == 429:
-        retry_after = int(resp.headers.get("Retry-After", 5))
-        print(f"Rate limited. Sleeping {retry_after}s...")
-        time.sleep(retry_after)
-        return api_request(method, path, **kwargs)
-    
-    if resp.status_code >= 400:
-        print(f"API {method} {path} failed [{resp.status_code}]: {resp.text[:300]}")
-        resp.raise_for_status()
-    
-    # Respect rate limit headers if present
-    remaining = resp.headers.get("X-RateLimit-Remaining")
-    if remaining and int(remaining) < 10:
-        time.sleep(2)
-    
-    return resp.json() if resp.content else {}
-
-def get_list_fields(list_id: str) -> Dict[str, Dict[str, Any]]:
-    """Fetch custom fields for the list and return name_lower -> field_info map."""
-    try:
-        data = api_request("GET", f"/list/{list_id}/field")
-        fields = data.get("fields", [])
-        field_map = {}
-        for f in fields:
-            name = f.get("name", "").lower().strip()
-            opts = {}
-            for o in f.get("type_config", {}).get("options", []):
-                key = (o.get("label") or o.get("name", "")).lower().strip()
-                if key:
-                    opts[key] = o.get("id")
-            field_map[name] = {
-                "id": f.get("id"),
-                "type": f.get("type"),
-                "type_config": f.get("type_config", {}),
-                "options": opts,  # lower name -> option uuid
-            }
-        print(f"Discovered {len(field_map)} custom fields on list.")
-        return field_map
-    except Exception as e:
-        print(f"Warning: Could not fetch list fields: {e}")
-        return {}
-
-def load_videos() -> List[Dict[str, Any]]:
-    enriched = DATA_DIR / "videos_enriched.json"
-    if not enriched.exists():
-        # fallback
-        enriched = DATA_DIR / "videos.json"
-    with open(enriched, encoding="utf-8") as f:
-        data = json.load(f)
-    videos = data.get("videos", data) if isinstance(data, dict) else data
-    print(f"Loaded {len(videos)} videos from {enriched.name}")
-    return videos
-
-def load_task_map() -> Dict[str, str]:
-    if TASK_MAP_FILE.exists():
-        with open(TASK_MAP_FILE, encoding="utf-8") as f:
-            return json.load(f)
+            with urllib.request.urlopen(req, timeout=45) as r:
+                raw = r.read()
+                remaining = r.headers.get("X-RateLimit-Remaining")
+                if remaining and int(remaining) < 5:
+                    time.sleep(3)
+                return json.loads(raw) if raw else {}
+        except urllib.error.HTTPError as e:
+            if e.code == 429:
+                wait = int(e.headers.get("Retry-After", 10))
+                print(f"  rate limited, sleeping {wait}s")
+                time.sleep(wait)
+                continue
+            detail = e.read()[:300].decode(errors="replace")
+            raise RuntimeError(f"{method} {path} -> {e.code}: {detail}")
+        except Exception:
+            if attempt == 3:
+                raise
+            time.sleep(2 * (attempt + 1))
     return {}
 
-def save_task_map(task_map: Dict[str, str]):
-    TASK_MAP_FILE.parent.mkdir(exist_ok=True)
-    with open(TASK_MAP_FILE, "w", encoding="utf-8") as f:
-        json.dump(task_map, f, indent=2)
-    print(f"Saved task map ({len(task_map)} entries) to {TASK_MAP_FILE}")
 
-def find_existing_task_by_video_id(list_id: str, video_id: str, field_id: Optional[str]) -> Optional[str]:
-    """Try to find a task using custom field filter if we have the Official Video ID field."""
-    if not field_id:
+def fetch_fields():
+    fields = api("GET", f"/list/{LIST_ID}/field").get("fields", [])
+    options = {}
+    for f in fields:
+        if f["id"] in FIELD_IDS.values():
+            options[f["id"]] = {
+                (o.get("label") or o.get("name", "")).lower().strip(): o["id"]
+                for o in (f.get("type_config") or {}).get("options", [])
+            }
+    return options
+
+
+def date_ms(iso_date):
+    if not iso_date:
         return None
-    try:
-        params = {
-            "custom_fields": json.dumps([
-                {"field_id": field_id, "operator": "=", "value": video_id}
-            ])
-        }
-        data = api_request("GET", f"/list/{list_id}/task", params=params)
-        tasks = data.get("tasks", [])
-        if tasks:
-            return tasks[0]["id"]
-    except Exception as e:
-        print(f"  Search by custom field failed for {video_id}: {e}")
-    return None
+    dt = datetime.strptime(iso_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    return int(dt.timestamp() * 1000)
 
-def create_task(list_id: str, video: Dict[str, Any], field_map: Dict[str, Dict]) -> Optional[str]:
-    """Create a new ClickUp task from a video record."""
-    title = video.get("title", "Untitled")[:250]  # ClickUp limit safety
-    video_id = video.get("id", "")
-    url = video.get("url", f"https://www.youtube.com/watch?v={video_id}")
-    
-    # Build description
-    desc_parts = [
-        f"**YouTube:** {url}",
-        f"**Duration:** {video.get('duration', 'N/A')}",
-        f"**Language:** {video.get('language', 'Unknown')}",
-        f"**Categories:** {', '.join(video.get('categories', []))}",
+
+def build_fields(video, options):
+    out = [
+        {"id": FIELD_IDS["youtube_url"], "value": video["url"]},
+        {"id": FIELD_IDS["official_video_id"], "value": video["id"]},
+        {"id": FIELD_IDS["source"], "value": SOURCE_OFFICIAL},
+    ]
+    # Curation Status is deliberately never written: it is the one field that
+    # records human progress and must not be reset by a data refresh.
+    if video.get("upload_date"):
+        out.append({"id": FIELD_IDS["upload_date"], "value": date_ms(video["upload_date"])})
+    if video.get("view_count") is not None:
+        out.append({"id": FIELD_IDS["view_count"], "value": video["view_count"]})
+    if video.get("duration_seconds"):
+        out.append({"id": FIELD_IDS["duration_min"], "value": max(1, round(video["duration_seconds"] / 60))})
+    lang_opts = options.get(FIELD_IDS["language"], {})
+    lang_id = lang_opts.get((video.get("language") or "").lower())
+    if lang_id:
+        out.append({"id": FIELD_IDS["language"], "value": lang_id})
+
+    cat_opts = options.get(FIELD_IDS["categories"], {})
+    cat_ids = [cat_opts[c.lower()] for c in video.get("categories", []) if c.lower() in cat_opts]
+    if cat_ids:
+        out.append({"id": FIELD_IDS["categories"], "value": cat_ids})
+
+    pl_opts = options.get(FIELD_IDS["playlist"], {})
+    pl_ids = [pl_opts[p.lower()] for p in video.get("playlists", []) if p.lower() in pl_opts]
+    if pl_ids:
+        out.append({"id": FIELD_IDS["playlist"], "value": pl_ids})
+
+    note_bits = []
+    if video.get("description"):
+        note_bits.append(video["description"][:250])
+    if video.get("playlists"):
+        note_bits.append("Playlists: " + ", ".join(video["playlists"]))
+    if note_bits:
+        out.append({"id": FIELD_IDS["notes"], "value": "\n\n".join(note_bits)})
+    return out
+
+
+def build_description(video):
+    parts = [
+        f"YouTube: {video['url']}",
+        f"Published: {video.get('upload_date') or 'unknown'}",
+        f"Views: {video.get('view_count', 'unknown'):,}" if video.get("view_count") is not None else "Views: unknown",
+        f"Duration: {video.get('duration_string') or 'unknown'}",
+        f"Language: {video.get('language')}",
+        f"Categories: {', '.join(video.get('categories', []))}",
     ]
     if video.get("playlists"):
-        desc_parts.append(f"**Playlists:** {', '.join(video.get('playlists', []))}")
-    if video.get("description"):
-        desc_parts.append("\n" + video["description"][:400])
-    
-    description = "\n".join(desc_parts)
-    
-    payload = {
-        "name": title,
-        "description": description,
-        "tags": ["guru-pashupati", "youtube", video.get("language", "english").lower()] + [c.lower().replace(" ", "-") for c in video.get("categories", [])[:3]],
-        "status": "to do",
-    }
-    
-    # Attach custom fields at creation time when we know the IDs
-    custom_fields_payload = []
-    for key, env_key in [
-        ("youtube_url", "youtube_url"),
-        ("official_video_id", "official_video_id"),
-    ]:
-        fid = FIELD_MAP.get(key) or (field_map.get(key, {}).get("id") if key in field_map else None)
-        if fid and key == "youtube_url":
-            custom_fields_payload.append({"id": fid, "value": url})
-        if fid and key == "official_video_id":
-            custom_fields_payload.append({"id": fid, "value": video_id})
-    
-    if custom_fields_payload:
-        payload["custom_fields"] = custom_fields_payload
-    
-    try:
-        result = api_request("POST", f"/list/{list_id}/task", json=payload)
-        task_id = result.get("id")
-        print(f"  ✓ Created task {task_id} for: {title[:60]}...")
-        time.sleep(RATE_LIMIT_SLEEP)
-        return task_id
-    except Exception as e:
-        print(f"  ✗ Failed to create task for {video_id}: {e}")
-        time.sleep(1)
-        return None
+        parts.append("Playlists: " + ", ".join(video["playlists"]))
+    return "\n".join(parts)
 
-def set_custom_field(task_id: str, field_id: str, value: Any, fld_info: dict = None):
-    """Set a single custom field value on a task. Handles dropdown/labels using option IDs."""
-    if not field_id or value is None:
-        return
-    try:
-        ftype = (fld_info or {}).get("type", "")
-        options = (fld_info or {}).get("options", {})
 
-        if ftype == "drop_down":
-            # value is name, find option id
-            key = str(value).lower().strip()
-            opt_id = options.get(key)
-            if opt_id:
-                payload = {"value": opt_id}
-            else:
-                # fallback try name? but usually needs id
-                payload = {"value": value}
-        elif ftype == "labels":
-            # value can be string or list; turn into list of option ids
-            if isinstance(value, str):
-                vals = [v.strip().lower() for v in value.split(",") if v.strip()]
-            elif isinstance(value, (list, tuple)):
-                vals = [str(v).lower().strip() for v in value if v]
-            else:
-                vals = [str(value).lower().strip()]
-            ids = [options.get(v) for v in vals if options.get(v)]
-            if ids:
-                payload = {"value": ids}
-            else:
-                payload = {"value": []}
-        elif ftype == "checkbox":
-            payload = {"value": bool(value)}
-        elif ftype == "number":
-            try:
-                payload = {"value": int(float(value))}
-            except:
-                payload = {"value": value}
-        elif ftype == "date":
-            # pass as string or assume already ms; ClickUp accepts ISO or timestamp
-            payload = {"value": value}
-        else:
-            payload = {"value": value}
+def load_videos():
+    data = json.loads((DATA_DIR / "videos_enriched.json").read_text(encoding="utf-8"))
+    return [v for v in data["videos"] if v.get("availability", "public") == "public"]
 
-        api_request("POST", f"/task/{task_id}/field/{field_id}", json=payload)
-        time.sleep(RATE_LIMIT_SLEEP * 0.6)
-    except Exception as e:
-        # Non-fatal for most fields
-        print(f"    Field set note for {field_id}: {str(e)[:80]}")
-        pass
 
-def update_task_fields(task_id: str, video: Dict[str, Any], field_map: Dict[str, Dict]):
-    """Update only core identifier fields to avoid plan limits. Other metadata stays in task description."""
-    updates = []
-    
-    # Only set the two critical fields used for matching and linking
-    core_map = {
-        "youtube url": video.get("url"),
-        "official video id": video.get("id"),
-    }
-    
-    for fname_lower, value in core_map.items():
-        if value is None:
-            continue
-        fid = FIELD_MAP.get(fname_lower.replace(" ", "_").replace("/", "_").replace("(", "").replace(")", "").strip())
-        if not fid:
-            fld_info = field_map.get(fname_lower)
-            if not fld_info:
-                for k, info in field_map.items():
-                    if fname_lower in k or k in fname_lower:
-                        fld_info = info
-                        break
-            if fld_info:
-                fid = fld_info.get("id")
-        
-        if fid:
-            fld_info = field_map.get(fname_lower, {})
-            set_custom_field(task_id, fid, value, fld_info)
-            updates.append(fname_lower)
-    
-    if updates:
-        print(f"    Core fields updated: {', '.join(updates)}")
-    # Rich data is already in the task description from creation. Skip to respect plan limits. 
+def load_map():
+    if TASK_MAP_FILE.exists():
+        return json.loads(TASK_MAP_FILE.read_text(encoding="utf-8"))
+    return {}
 
-def sync_video(video: Dict[str, Any], list_id: str, field_map: Dict[str, Dict], task_map: Dict[str, str], dry_run: bool = False, verbose: bool = False) -> bool:
-    vid = video.get("id")
-    title = video.get("title", "")[:70]
-    
-    if not vid:
-        return False
-    
-    existing_task = task_map.get(vid)
-    
-    # Try to locate via custom field if we don't have local map entry
-    if not existing_task:
-        vid_field = FIELD_MAP.get("official_video_id") or field_map.get("official video id", {}).get("id")
-        existing_task = find_existing_task_by_video_id(list_id, vid, vid_field)
-    
-    if existing_task:
-        task_map[vid] = existing_task
-        if verbose:
-            print(f"  Found existing task {existing_task} for {vid}")
-        # Optionally update fields
-        if not dry_run:
-            update_task_fields(existing_task, video, field_map)
-        return True
-    
-    if dry_run:
-        print(f"[DRY-RUN] Would create task for: {title}")
-        return True
-    
-    task_id = create_task(list_id, video, field_map)
-    if task_id:
-        task_map[vid] = task_id
-        # Set additional fields after creation
-        time.sleep(0.3)
-        update_task_fields(task_id, video, field_map)
-        return True
-    return False
+
+def fetch_existing_tasks():
+    """All tasks in the list, mapped by Official Video ID field value."""
+    by_video, page = {}, 0
+    while True:
+        data = api("GET", f"/list/{LIST_ID}/task",
+                   params={"page": page, "subtasks": "false", "include_closed": "true"})
+        tasks = data.get("tasks", [])
+        for t in tasks:
+            for cf in t.get("custom_fields", []):
+                if cf.get("id") == FIELD_IDS["official_video_id"] and cf.get("value"):
+                    by_video[str(cf["value"])] = t["id"]
+        if len(tasks) < 100:
+            break
+        page += 1
+    return by_video
+
 
 def main():
-    parser = argparse.ArgumentParser(description="Sync Guru Pashupati videos to ClickUp")
-    parser.add_argument("--dry-run", action="store_true", help="Preview without making changes")
-    parser.add_argument("--limit", type=int, default=None, help="Limit number of videos to process")
-    parser.add_argument("--verbose", "-v", action="store_true")
-    parser.add_argument("--update-existing", action="store_true", help="Force field updates even on known tasks")
-    args = parser.parse_args()
-    
-    if not TOKEN:
-        print("ERROR: CLICKUP_API_TOKEN is required. Set it in .env")
-        return
-    if not LIST_ID:
-        print("ERROR: CLICKUP_LIST_ID is required. Run setup_clickup.py or set it in .env")
-        return
-    
-    print("=== Guru Pashupati → ClickUp Sync ===")
-    print(f"Target List: {LIST_ID}")
-    print(f"Dry run: {args.dry_run}")
-    
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--limit", type=int, default=0)
+    args = ap.parse_args()
+
+    if not TOKEN or not LIST_ID:
+        raise SystemExit("CLICKUP_API_TOKEN and CLICKUP_LIST_ID are required in .env")
+
     videos = load_videos()
     if args.limit:
-        videos = videos[:args.limit]
-        print(f"Limited to first {args.limit} videos")
-    
-    field_map = get_list_fields(LIST_ID)
-    
-    task_map = load_task_map()
-    created = 0
-    updated = 0
-    skipped = 0
-    
-    for i, video in enumerate(videos):
-        vid = video.get("id")
-        if not vid:
+        videos = videos[: args.limit]
+    options = fetch_fields()
+    existing = fetch_existing_tasks()
+    task_map = load_map()
+    print(f"{len(videos)} videos | {len(existing)} tasks already in ClickUp")
+
+    created = updated = failed = 0
+    for n, video in enumerate(videos, 1):
+        vid = video["id"]
+        fields = build_fields(video, options)
+        payload = {
+            "name": video["title"][:250],
+            "description": build_description(video),
+            "custom_fields": fields,
+        }
+        task_id = task_map.get(vid) or existing.get(vid)
+
+        if args.dry_run:
+            print(f"[dry] {'update' if task_id else 'create'} {vid} {video['title'][:50]} ({len(fields)} fields)")
             continue
-        
-        if task_map.get(vid) and not args.update_existing:
-            skipped += 1
-            if args.verbose:
-                print(f"[{i+1}/{len(videos)}] Skipping (already mapped): {video.get('title', '')[:50]}")
-            continue
-        
-        success = sync_video(video, LIST_ID, field_map, task_map, dry_run=args.dry_run, verbose=args.verbose)
-        if success:
-            if task_map.get(vid):
-                if vid in task_map and not args.dry_run:
-                    created += 1 if "new" in str(task_map.get(vid)) else 0  # rough
-            if not args.dry_run:
-                created += 1  # simplified count
-        else:
-            skipped += 1
-        
-        if (i + 1) % 20 == 0:
-            print(f"Progress: {i+1}/{len(videos)}  |  Mapped so far: {len(task_map)}")
-            save_task_map(task_map)  # periodic save
-    
-    save_task_map(task_map)
-    
-    print(f"\n=== Sync Complete ===")
-    print(f"Processed: {len(videos)}")
-    print(f"New/Updated tasks: ~{created} (see task map for exact)")
-    print(f"Skipped (already synced): {skipped}")
-    print(f"Total tracked in map: {len(task_map)}")
-    if args.dry_run:
-        print("This was a dry run — no changes made to ClickUp.")
-    else:
-        print(f"Task map saved. Re-run without --dry-run to continue or use --update-existing for refreshes.")
+
+        try:
+            if task_id:
+                api("PUT", f"/task/{task_id}", payload)
+                updated += 1
+            else:
+                res = api("POST", f"/list/{LIST_ID}/task", payload)
+                task_id = res.get("id")
+                created += 1
+            task_map[vid] = task_id
+        except Exception as e:
+            failed += 1
+            print(f"  FAIL {vid}: {e}")
+
+        if n % 25 == 0:
+            TASK_MAP_FILE.write_text(json.dumps(task_map, indent=1), encoding="utf-8")
+            print(f"  {n}/{len(videos)}  created={created} updated={updated} failed={failed}")
+        time.sleep(SLEEP)
+
+    TASK_MAP_FILE.write_text(json.dumps(task_map, indent=1), encoding="utf-8")
+    print(f"\nDone. created={created} updated={updated} failed={failed} mapped={len(task_map)}")
+
 
 if __name__ == "__main__":
     main()
