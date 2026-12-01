@@ -1,0 +1,57 @@
+# Secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Data large or sensitive (keep small JSONs, ignore raw if needed)
+# data/channel_*_raw.json
+# data/*.tsv
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temporary
+tmp/
+temp/
+*.tmp
+
+# Node / site build
+node_modules/
+.astro-cache/
+.vercel/
+site/dist/
+site/public/data/videos_enriched.json
+
+# OS
+.DS_Store

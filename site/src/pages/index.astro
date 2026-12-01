@@ -1,0 +1,385 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+// Client-side data for now (fast filters). 
+// We can move to build-time import later for pure static generation.
+---
+
+<Layout title="Guru Pashupati • Resources Archive">
+  <div class="max-w-7xl mx-auto px-6">
+    <!-- Header -->
+    <header class="border-b border-zinc-800 py-6 flex items-center justify-between">
+      <div class="flex items-center gap-x-3">
+        <div class="w-9 h-9 rounded-xl bg-white flex items-center justify-center">
+          <span class="text-zinc-950 text-2xl">☯</span>
+        </div>
+        <div>
+          <h1 class="title-font text-2xl tracking-tighter font-semibold">Guru Pashupati</h1>
+          <p class="text-[10px] text-zinc-500 -mt-1">Resources Archive</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 text-sm">
+        <a href="https://github.com" target="_blank" class="px-3 py-1.5 rounded-lg border border-zinc-800 hover:bg-zinc-900 flex items-center gap-2 text-xs">
+          <span>GitHub</span>
+        </a>
+        <a href="https://www.youtube.com/@gurupashupati" target="_blank" 
+           class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-medium flex items-center gap-2">
+          <span>YouTube</span>
+        </a>
+      </div>
+    </header>
+
+    <div class="pt-8">
+      <div class="mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <div class="text-emerald-400 text-xs tracking-[2px] font-mono mb-1">OPEN ARCHIVE • 215 VIDEOS</div>
+            <h2 class="title-font text-4xl tracking-tighter">Categorized resources for sadhana & understanding</h2>
+            <p class="text-zinc-400 mt-2 max-w-md">Every public video from the official channel — with dates, views, playlists and theme tags. Search with /.</p>
+          </div>
+          <div id="stats" class="text-xs text-zinc-500 font-mono self-start sm:self-end"></div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="mb-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5">
+          <div class="relative">
+            <input 
+              id="search" 
+              type="text" 
+              placeholder="Search titles, categories or keywords... (press / to focus)"
+              class="w-full bg-zinc-900 border border-zinc-800 focus:border-zinc-700 rounded-xl pl-10 py-3 text-sm outline-none"
+            />
+            <span class="absolute left-3 top-3.5 text-zinc-500">⌘</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 flex flex-wrap gap-2 items-center" id="quick-filters">
+          <!-- Language + Sort chips populated by JS -->
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="text-xs text-zinc-400">CATEGORIES</div>
+          <button id="clear-cats" class="text-[10px] text-zinc-500 hover:text-zinc-300">clear</button>
+        </div>
+        <div id="category-filters" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div class="mb-6">
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="text-xs text-zinc-400">PLAYLISTS</div>
+          <button id="clear-pls" class="text-[10px] text-zinc-500 hover:text-zinc-300">clear</button>
+        </div>
+        <div id="playlist-filters" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div class="flex justify-between items-center mb-4 px-1">
+        <div id="results-count" class="text-sm text-zinc-400 font-mono"></div>
+        <div class="flex items-center gap-2 text-xs">
+          <select id="sort-select" class="bg-zinc-900 border border-zinc-800 rounded px-2 py-1 text-xs">
+            <option value="newest" selected>Sort: Newest first</option>
+            <option value="views">Sort: Most viewed</option>
+            <option value="title">Sort: Title A-Z</option>
+            <option value="duration">Sort: Duration (longest)</option>
+          </select>
+          <button id="view-grid" class="px-2 py-1 rounded hover:bg-zinc-900">Grid</button>
+          <button id="view-table" class="px-2 py-1 rounded hover:bg-zinc-900">Table</button>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div id="resources-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+
+      <div id="empty-state" class="hidden py-16 text-center text-zinc-500">
+        <div>No matches. Try clearing some filters.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let allVideos = [];
+    let activeCategories = new Set();
+    let activePlaylists = new Set();
+    let currentLang = null;
+    let currentView = 'grid';
+    let currentSort = 'newest';
+
+    async function init() {
+      try {
+        const res = await fetch('/data/videos_enriched.json');
+        const raw = await res.json();
+        allVideos = (raw.videos || raw)
+          .filter((v: any) => (v.availability || 'public') === 'public')
+          .map((v: any) => ({
+            ...v,
+            url: v.url?.includes('|') ? v.url.split('|').pop().trim() : v.url || `https://www.youtube.com/watch?v=${v.id}`,
+            durationDisplay: v.duration_seconds ? Math.floor(v.duration_seconds / 60) : 0
+          }));
+
+        renderAllFilters();
+        applyFilters();
+        updateStats();
+      } catch (err) {
+        console.error(err);
+        const container = document.getElementById('resources-grid')!;
+        container.innerHTML = `<div class="col-span-full p-8 text-center text-red-400">Failed to load data. Ensure data is at /data/videos_enriched.json</div>`;
+      }
+
+      // Event listeners
+      const search = document.getElementById('search') as HTMLInputElement;
+      search?.addEventListener('input', applyFilters);
+
+      document.getElementById('sort-select')?.addEventListener('change', (e: any) => {
+        currentSort = e.target.value;
+        applyFilters();
+      });
+
+      document.getElementById('view-grid')?.addEventListener('click', () => setView('grid'));
+      document.getElementById('view-table')?.addEventListener('click', () => setView('table'));
+
+      document.getElementById('clear-cats')?.addEventListener('click', () => {
+        activeCategories.clear();
+        document.querySelectorAll('#category-filters button').forEach(b => b.classList.remove('bg-zinc-800', 'border-zinc-600'));
+        applyFilters();
+      });
+
+      document.getElementById('clear-pls')?.addEventListener('click', () => {
+        activePlaylists.clear();
+        document.querySelectorAll('#playlist-filters button').forEach(b => b.classList.remove('bg-zinc-800', 'border-zinc-600'));
+        applyFilters();
+      });
+
+      // Keyboard
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement?.tagName !== 'INPUT') {
+          e.preventDefault();
+          search?.focus();
+        }
+      });
+    }
+
+    function renderAllFilters() {
+      const cats = new Set<string>();
+      const pls = new Set<string>();
+      allVideos.forEach(v => {
+        (v.categories || []).forEach((c: string) => cats.add(c));
+        (v.playlists || []).forEach((p: string) => pls.add(p));
+      });
+
+      // Categories
+      const catContainer = document.getElementById('category-filters')!;
+      catContainer.innerHTML = '';
+      Array.from(cats).sort().forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = `px-3 py-1 text-xs rounded-full border border-zinc-700 hover:bg-zinc-900 transition-colors`;
+        btn.textContent = cat;
+        btn.onclick = () => {
+          if (activeCategories.has(cat)) {
+            activeCategories.delete(cat);
+            btn.classList.remove('bg-zinc-800', 'border-zinc-600');
+          } else {
+            activeCategories.add(cat);
+            btn.classList.add('bg-zinc-800', 'border-zinc-600');
+          }
+          applyFilters();
+        };
+        catContainer.appendChild(btn);
+      });
+
+      // Playlists
+      const plContainer = document.getElementById('playlist-filters')!;
+      plContainer.innerHTML = '';
+      Array.from(pls).sort().forEach(pl => {
+        const btn = document.createElement('button');
+        btn.className = `px-3 py-1 text-xs rounded-full border border-zinc-700 hover:bg-zinc-900 transition-colors`;
+        btn.textContent = pl;
+        btn.onclick = () => {
+          if (activePlaylists.has(pl)) {
+            activePlaylists.delete(pl);
+            btn.classList.remove('bg-zinc-800', 'border-zinc-600');
+          } else {
+            activePlaylists.add(pl);
+            btn.classList.add('bg-zinc-800', 'border-zinc-600');
+          }
+          applyFilters();
+        };
+        plContainer.appendChild(btn);
+      });
+
+      // Quick language + sort hint
+      const quick = document.getElementById('quick-filters')!;
+      quick.innerHTML = '';
+      ['English', 'Hindi'].forEach(lang => {
+        const b = document.createElement('button');
+        b.className = 'px-3 py-1 text-xs rounded-full border border-zinc-700 hover:bg-zinc-900';
+        b.textContent = lang;
+        b.onclick = () => {
+          currentLang = currentLang === lang ? null : lang;
+          document.querySelectorAll('#quick-filters button').forEach(bb => bb.classList.remove('bg-zinc-800'));
+          if (currentLang) b.classList.add('bg-zinc-800');
+          applyFilters();
+        };
+        quick.appendChild(b);
+      });
+    }
+
+    function applyFilters() {
+      const q = (document.getElementById('search') as HTMLInputElement)?.value.toLowerCase().trim() || '';
+
+      let filtered = allVideos.filter((v: any) => {
+        if (q) {
+          const hay = [v.title, ...(v.categories || []), ...(v.playlists || []), v.description || ''].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        if (currentLang && v.language !== currentLang) return false;
+        if (activeCategories.size > 0) {
+          const hasCat = (v.categories || []).some((c: string) => activeCategories.has(c));
+          if (!hasCat) return false;
+        }
+        if (activePlaylists.size > 0) {
+          const hasPl = (v.playlists || []).some((p: string) => activePlaylists.has(p));
+          if (!hasPl) return false;
+        }
+        return true;
+      });
+
+      // Sorting
+      if (currentSort === 'title') {
+        filtered.sort((a: any, b: any) => (a.title || '').localeCompare(b.title || ''));
+      } else if (currentSort === 'duration') {
+        filtered.sort((a: any, b: any) => (b.durationDisplay || 0) - (a.durationDisplay || 0));
+      } else if (currentSort === 'newest') {
+        filtered.sort((a: any, b: any) => (b.upload_date || '').localeCompare(a.upload_date || ''));
+      } else if (currentSort === 'views') {
+        filtered.sort((a: any, b: any) => (b.view_count || 0) - (a.view_count || 0));
+      }
+
+      renderResources(filtered);
+      document.getElementById('results-count')!.textContent = `${filtered.length} / ${allVideos.length} resources`;
+    }
+
+    const CAT_COLORS: Record<string, string> = {
+      "Karma & Mahapaap": "#ef4444",
+      "Health, Longevity & Immortality": "#f59e0b",
+      "Mind Mastery & Daily Life": "#a78bfa",
+      "Practical Techniques": "#10b981",
+      "Challenges & Structured Practices": "#06b6d4",
+      "Relationships, Masculinity & Society": "#a8a29e",
+      "Bhairav Baba & Lineage": "#3b82f6",
+      "Dharma Upadesh & Philosophy": "#f97316",
+      "Q&A, Live Sessions": "#94a3b8",
+      "Scriptures & Teachings": "#818cf8",
+      "Daily Practices & Healing": "#14b8a6",
+      "General / Other": "#71717a"
+    };
+
+    const esc = (t: string) => (t || '').replace(/[&<>"]/g, (c: string) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c] as string));
+
+    function fmtViews(n: number | null | undefined) {
+      if (n == null) return '';
+      if (n >= 1e7) return (n / 1e7).toFixed(1).replace(/\.0$/, '') + 'Cr';
+      if (n >= 1e5) return (n / 1e5).toFixed(1).replace(/\.0$/, '') + 'L';
+      if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
+      return String(n);
+    }
+
+    function fmtDate(d: string | null | undefined) {
+      if (!d) return '';
+      const dt = new Date(d + 'T00:00:00');
+      if (isNaN(dt.getTime())) return '';
+      return dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function renderResources(videos: any[]) {
+      const container = document.getElementById('resources-grid')!;
+      const empty = document.getElementById('empty-state')!;
+      container.innerHTML = '';
+
+      if (videos.length === 0) {
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      if (currentView === 'grid') {
+        container.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4';
+        videos.forEach(v => {
+          const el = document.createElement('div');
+          el.style.display = 'contents';
+          const catsHtml = (v.categories || []).slice(0, 2).map((cat: string) => {
+            const color = CAT_COLORS[cat] || '#71717a';
+            return `<span class="text-[10px] px-1.5 py-0.5 rounded" style="background:${color}18;color:${color};border:1px solid ${color}33">${esc(cat)}</span>`;
+          }).join('');
+          const dur = v.duration_string || (v.duration_seconds ? Math.floor(v.duration_seconds / 60) + ' min' : '');
+          el.innerHTML = `
+            <a href="${v.url}" target="_blank" rel="noopener" class="resource-card bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden flex flex-col h-full group">
+              <div class="relative aspect-video bg-zinc-950 overflow-hidden">
+                <img src="${v.thumbnail}" alt="" loading="lazy"
+                     class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity" />
+                ${dur ? `<span class="absolute bottom-1.5 right-1.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/80 text-zinc-200">${dur}</span>` : ''}
+                ${v.is_short ? `<span class="absolute top-1.5 left-1.5 text-[9px] font-mono px-1.5 py-0.5 rounded bg-red-600/90 text-white">SHORT</span>` : ''}
+              </div>
+              <div class="p-3 flex flex-col flex-1">
+                <h3 class="font-medium text-[13px] leading-snug line-clamp-2 mb-2" title="${esc(v.title)}">${esc(v.title)}</h3>
+                <div class="flex flex-wrap gap-1 mb-2">${catsHtml}</div>
+                <div class="mt-auto flex items-center justify-between text-[10px] text-zinc-500 font-mono">
+                  <span>${fmtDate(v.upload_date)}</span>
+                  <span>${v.view_count != null ? fmtViews(v.view_count) + ' views' : ''}</span>
+                </div>
+              </div>
+            </a>
+          `;
+          container.appendChild(el.firstElementChild as HTMLElement);
+        });
+      } else {
+        container.className = 'overflow-x-auto';
+        const table = document.createElement('table');
+        table.className = 'w-full text-sm border-collapse';
+        table.innerHTML = `
+          <thead><tr class="text-left text-[10px] uppercase tracking-wider text-zinc-500 border-b border-zinc-800">
+            <th class="py-2 pr-3">Title</th>
+            <th class="py-2 pr-3">Published</th>
+            <th class="py-2 pr-3">Views</th>
+            <th class="py-2 pr-3">Duration</th>
+            <th class="py-2 pr-3">Lang</th>
+            <th class="py-2">Categories</th>
+          </tr></thead><tbody></tbody>`;
+        const tbody = table.querySelector('tbody')!;
+        videos.forEach(v => {
+          const tr = document.createElement('tr');
+          tr.className = 'border-b border-zinc-800 hover:bg-zinc-900 align-top';
+          const dur = v.duration_string || '';
+          const cats = (v.categories || []).join(', ');
+          tr.innerHTML = `
+            <td class="py-2 pr-3"><a href="${v.url}" target="_blank" rel="noopener" class="hover:underline">${esc(v.title)}</a></td>
+            <td class="py-2 pr-3 text-xs text-zinc-400 font-mono whitespace-nowrap">${fmtDate(v.upload_date)}</td>
+            <td class="py-2 pr-3 text-xs text-zinc-400 font-mono whitespace-nowrap">${v.view_count != null ? fmtViews(v.view_count) : ''}</td>
+            <td class="py-2 pr-3 text-xs text-zinc-400 font-mono whitespace-nowrap">${dur}</td>
+            <td class="py-2 pr-3 text-xs text-zinc-400">${v.language || ''}</td>
+            <td class="py-2 text-xs text-zinc-500">${esc(cats)}</td>`;
+          tbody.appendChild(tr);
+        });
+        container.appendChild(table);
+      }
+    }
+
+    function updateStats() {
+      const uniqueCats = new Set();
+      allVideos.forEach((v: any) => (v.categories || []).forEach((c: string) => uniqueCats.add(c)));
+      const el = document.getElementById('stats');
+      const withViews = allVideos.filter((v: any) => v.view_count != null).length;
+      const newest = allVideos.reduce((a: any, v: any) => ((v.upload_date || '') > (a || '') ? v.upload_date : a), '');
+      if (el) el.innerHTML = `${allVideos.length} videos • ${uniqueCats.size} categories • ${withViews} with stats<br/>updated ${newest ? fmtDate(newest) : ''}`;
+    }
+
+    function setView(mode: string) {
+      currentView = mode;
+      applyFilters();
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</Layout>

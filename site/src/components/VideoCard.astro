@@ -1,0 +1,64 @@
+---
+export interface Props {
+  video: any;
+}
+
+const { video } = Astro.props;
+
+const url = video.url?.includes('|') ? video.url.split('|').pop() : video.url || `https://www.youtube.com/watch?v=${video.id}`;
+const duration = video.duration_seconds 
+  ? `${Math.floor(video.duration_seconds / 60)} min` 
+  : (video.duration || '—');
+
+const categoryColors: Record<string, string> = {
+  "Karma & Mahapaap": "#ef4444",
+  "Health, Longevity & Immortality": "#f59e0b",
+  "Mind Mastery & Daily Life": "#8b5cf6",
+  "Practical Techniques": "#10b981",
+  "Challenges & Structured Practices": "#06b6d4",
+  "Relationships, Masculinity & Society": "#78716c",
+  "Bhairav Baba & Lineage": "#3b82f6",
+  "Dharma Upadesh & Philosophy": "#f97316",
+  "Q&A, Live Sessions": "#64748b",
+  "Scriptures & Teachings": "#6366f1",
+  "Daily Practices & Healing": "#14b8a6",
+  "General / Other": "#52525b"
+};
+---
+
+<div class="resource-card bg-zinc-900 border border-zinc-800 rounded-2xl p-4 flex flex-col h-full">
+  <div class="flex-1">
+    <h3 class="font-medium text-sm leading-tight line-clamp-3 mb-2">
+      {video.title || 'Untitled'}
+    </h3>
+    
+    <div class="flex flex-wrap gap-1 mb-3">
+      {(video.categories || []).slice(0, 3).map((cat: string) => {
+        const color = categoryColors[cat] || '#52525b';
+        return <span class="text-[10px] px-1.5 py-0.5 rounded" style={`background:${color}20;color:${color};border:1px solid ${color}30`}>{cat}</span>;
+      })}
+    </div>
+
+    <div class="text-xs text-zinc-400 space-y-1">
+      <div class="flex items-center gap-2">
+        <span>⏱</span>
+        <span>{duration}</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span>🌐</span>
+        <span>{video.language || '—'}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-4 pt-3 border-t border-zinc-800 flex items-center justify-between">
+    <a 
+      href={url} 
+      target="_blank" 
+      class="inline-flex items-center gap-x-1.5 text-xs bg-zinc-800 hover:bg-zinc-700 px-3 py-1.5 rounded-xl"
+    >
+      ▶ Watch
+    </a>
+    <span class="text-[10px] text-zinc-500 font-mono">{video.id}</span>
+  </div>
+</div>

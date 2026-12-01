@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guru Pashupati Resources • Archive</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+    
+    :root {
+      --font-sans: 'Inter', system_ui, sans-serif;
+    }
+    
+    body {
+      font-family: var(--font-sans);
+    }
+    
+    .title-font {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      font-weight: 600;
+    }
+
+    .resource-card {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .resource-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    }
+
+    .filter-chip {
+      transition: all 0.1s ease;
+    }
+    
+    .filter-chip.active {
+      background-color: #18181b;
+      color: white;
+      border-color: #18181b;
+    }
+
+    .video-grid {
+      scrollbar-width: thin;
+    }
+
+    .nerd-stat {
+      font-feature-settings: "tnum";
+    }
+  </style>
+</head>
+<body class="bg-zinc-950 text-zinc-200">
+  <div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <header class="border-b border-zinc-800 px-6 py-5 flex items-center justify-between">
+      <div class="flex items-center gap-x-3">
+        <div class="w-9 h-9 rounded-xl bg-white flex items-center justify-center">
+          <i class="fa-solid fa-yin-yang text-zinc-950 text-2xl"></i>
+        </div>
+        <div>
+          <h1 class="title-font text-2xl tracking-tighter font-semibold">Guru Pashupati</h1>
+          <p class="text-[10px] text-zinc-500 -mt-1">Resources Archive</p>
+        </div>
+      </div>
+      
+      <div class="flex items-center gap-x-4 text-sm">
+        <a href="https://github.com" target="_blank" 
+           class="flex items-center gap-x-2 px-3 py-1.5 rounded-lg hover:bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-zinc-200">
+          <i class="fa-brands fa-github"></i>
+          <span class="hidden sm:inline">GitHub</span>
+        </a>
+        <a href="https://www.youtube.com/@gurupashupati" target="_blank"
+           class="flex items-center gap-x-2 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-medium">
+          <i class="fa-brands fa-youtube"></i>
+          <span>YouTube Channel</span>
+        </a>
+      </div>
+    </header>
+
+    <div class="px-6 pt-6">
+      <!-- Hero -->
+      <div class="mb-8">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-x-2 text-xs font-mono uppercase tracking-[2px] text-emerald-400 mb-1">
+              <div class="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse"></div>
+              OPEN ARCHIVE
+            </div>
+            <h2 class="title-font text-4xl tracking-tighter">Categorized resources for sadhana &amp; understanding</h2>
+            <p class="text-zinc-400 mt-1.5 max-w-xl">All videos from Guru Pashupati's channel, organized by theme, playlist, and practice area.</p>
+          </div>
+          <div class="text-right">
+            <div id="stats" class="text-xs text-zinc-500 font-mono"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex flex-col lg:flex-row gap-4 mb-6">
+        <!-- Search -->
+        <div class="flex-1">
+          <div class="relative">
+            <i class="fa-solid fa-search absolute left-3 top-3 text-zinc-500"></i>
+            <input id="search" 
+                   type="text" 
+                   placeholder="Search titles, descriptions, or keywords..."
+                   class="w-full bg-zinc-900 border border-zinc-800 focus:border-zinc-700 rounded-xl pl-10 py-3 text-sm outline-none">
+          </div>
+        </div>
+
+        <!-- Quick filters -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="filterByLanguage('English')" 
+                  class="filter-chip px-3 py-1.5 text-xs rounded-full border border-zinc-700 hover:bg-zinc-900 active:bg-zinc-800">English</button>
+          <button onclick="filterByLanguage('Hindi')" 
+                  class="filter-chip px-3 py-1.5 text-xs rounded-full border border-zinc-700 hover:bg-zinc-900">Hindi</button>
+          <button onclick="clearFilters()" 
+                  class="px-3 py-1.5 text-xs rounded-full border border-zinc-800 text-zinc-400 hover:text-zinc-200">Clear</button>
+        </div>
+      </div>
+
+      <!-- Category Filters -->
+      <div class="mb-4">
+        <div class="flex items-center gap-2 mb-2 text-xs text-zinc-400">
+          <span>CATEGORIES</span>
+          <div class="flex-1 h-px bg-zinc-800"></div>
+        </div>
+        <div id="category-filters" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Playlist Filters -->
+      <div class="mb-6">
+        <div class="flex items-center gap-2 mb-2 text-xs text-zinc-400">
+          <span>PLAYLISTS</span>
+          <div class="flex-1 h-px bg-zinc-800"></div>
+        </div>
+        <div id="playlist-filters" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Results -->
+      <div class="flex items-center justify-between mb-3 px-1">
+        <div id="results-count" class="text-sm text-zinc-400 font-mono"></div>
+        <div class="flex items-center gap-2 text-xs">
+          <button onclick="toggleView('grid')" class="px-2 py-1 rounded hover:bg-zinc-900" id="view-grid-btn">
+            <i class="fa-solid fa-th-large"></i>
+          </button>
+          <button onclick="toggleView('table')" class="px-2 py-1 rounded hover:bg-zinc-900" id="view-table-btn">
+            <i class="fa-solid fa-table"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Resources Container -->
+      <div id="resources-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 video-grid"></div>
+      
+      <div id="empty-state" class="hidden py-12 text-center text-zinc-500">
+        <i class="fa-solid fa-search text-3xl mb-3"></i>
+        <p>No resources match your filters.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

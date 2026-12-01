@@ -1,0 +1,19 @@
+{
+  "name": "guru-pashupati-archive",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "node ../scripts/copy-data-to-site.js && astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "sync-data": "node ../scripts/copy-data-to-site.js"
+  },
+  "dependencies": {
+    "astro": "^4.5.0",
+    "@astrojs/tailwind": "^5.1.0",
+    "tailwindcss": "^3.4.0"
+  }
+}
