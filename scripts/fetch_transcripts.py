@@ -26,7 +26,10 @@ DATA = PROJECT_ROOT / "data"
 RAW = DATA / "transcripts" / "raw"
 STATUS = DATA / "transcripts" / "status.json"
 
-LANGS = "en-orig,en,hi"
+# YouTube serves the *original* caption track freely, but requests for translated
+# tracks (e.g. "en" on a Hindi talk) answer HTTP 429. So each language is requested
+# on its own and a 429 just moves on to the next candidate.
+LANG_ORDER = ["en-orig", "hi-orig", "hi", "en"]
 
 
 def videos():
@@ -37,28 +40,41 @@ def existing(vid):
     return list(RAW.glob(f"{vid}.*.json3"))
 
 
-def fetch(vid, lang_spec=LANGS, retries=4):
+def fetch_one(vid, lang):
+    """One caption track. Returns ok | none | throttled | unavailable | error."""
     url = f"https://www.youtube.com/watch?v={vid}"
-    for attempt in range(retries):
-        proc = subprocess.run(
-            ["yt-dlp", "--no-warnings", "--skip-download", "--write-auto-subs",
-             "--sub-langs", lang_spec, "--sub-format", "json3",
-             "-o", str(RAW / "%(id)s.%(ext)s"), url],
-            capture_output=True, text=True, timeout=180,
-        )
-        if proc.returncode == 0 or existing(vid):
+    proc = subprocess.run(
+        ["yt-dlp", "--no-warnings", "--skip-download", "--write-auto-subs",
+         "--sub-langs", lang, "--sub-format", "json3",
+         "-o", str(RAW / "%(id)s.%(ext)s"), url],
+        capture_output=True, text=True, timeout=180,
+    )
+    if existing(vid):
+        return "ok"
+    err = (proc.stderr or "")
+    if "429" in err:
+        return "throttled"
+    if "no subtitles" in err.lower():
+        return "none"
+    if "Private video" in err or "unavailable" in err.lower():
+        return "unavailable"
+    return "error"
+
+
+def fetch(vid, language="English"):
+    order = ["hi-orig", "hi", "en-orig", "en"] if language == "Hindi" else LANG_ORDER
+    results = []
+    for lang in order:
+        res = fetch_one(vid, lang)
+        results.append(res)
+        if res == "ok":
             return "ok"
-        err = (proc.stderr or "")[-400:]
-        if "429" in err:
-            # YouTube throttles the caption endpoint hard; back off for minutes, not seconds.
-            time.sleep(20 * (attempt + 1))
-            continue
-        if "There are no subtitles" in err or "no subtitles for the requested languages" in err:
-            return "none"
-        if "Private video" in err or "unavailable" in err.lower():
-            return "unavailable"
-        time.sleep(2 * (attempt + 1))
-    return "failed"
+        if res == "unavailable":
+            return res
+    if results and all(r == "throttled" for r in results):
+        time.sleep(30)
+        return "ok" if fetch_one(vid, order[0]) == "ok" else "failed"
+    return "none" if ("none" in results and "throttled" not in results) else "failed"
 
 
 def main():
@@ -78,7 +94,7 @@ def main():
             continue
         if not args.retry_failed and status.get(vid) in ("none", "unavailable"):
             continue
-        todo.append(vid)
+        todo.append((vid, v.get("language", "English")))
     if args.limit:
         todo = todo[: args.limit]
 
@@ -86,7 +102,7 @@ def main():
 
     done = 0
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        futures = {pool.submit(fetch, vid): vid for vid in todo}
+        futures = {pool.submit(fetch, vid, lang): vid for vid, lang in todo}
         for fut in as_completed(futures):
             vid = futures[fut]
             res = fut.result()

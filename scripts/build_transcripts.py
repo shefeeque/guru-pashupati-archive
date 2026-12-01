@@ -23,7 +23,7 @@ DATA = PROJECT_ROOT / "data"
 RAW = DATA / "transcripts" / "raw"
 OUT = DATA / "transcripts"
 
-PREFER = ["en-orig", "en", "hi"]
+PREFER = ["en-orig", "hi-orig", "en", "hi"]
 SEGMENT_SECONDS = 12
 SEGMENT_WORDS = 45
 TAG_RE = re.compile(r"<[^>]+>")

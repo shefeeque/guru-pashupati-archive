@@ -136,7 +136,9 @@ const schema = {
               TRANSCRIPT {transcript ? `· ${transcript.words.toLocaleString()} WORDS` : ''}
             </h2>
             {transcript && (
-              <span class="text-[10px] font-mono text-zinc-600">auto-captions · {transcript.lang}</span>
+              <span class="text-[10px] font-mono text-zinc-600">
+                auto-captions · {transcript.lang.startsWith('hi') ? 'Hindi' : 'English'}
+              </span>
             )}
           </div>
 

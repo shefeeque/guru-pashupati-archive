@@ -32,10 +32,13 @@ python3 scripts/build_transcripts.py            # -> data/transcripts/<id>.json 
 python3 scripts/build_dataset.py                # -> data/videos_enriched.json + data/playlists.json
 ```
 
-`fetch_transcripts.py` is rate-limited by YouTube (HTTP 429 on the caption endpoint): it runs
-3 workers with minute-scale backoff and is fully resumable, so re-running is the way to pick
-up whatever failed. `build_transcripts.py` de-duplicates the rolling caption window and
-merges events into ~12-second passages.
+Caption coverage: **208 / 215 videos, 422,013 words** (18 Hindi talks transcribed from their
+own `hi-orig` track, the rest from `en-orig`). Seven remain without a transcript: two have no
+caption tracks at all, five serve HTTP 429 for every caption request because YouTube wants a
+PO token for those tracks. `fetch_transcripts.py` is resumable and classifies each video
+(`ok` / `none` / `failed` in `data/transcripts/status.json`), so re-running picks up anything
+that was throttled. Note that requesting a *translated* track (e.g. `en` on a Hindi talk) is
+what triggers 429 — always request the original track first.
 
 Then `cd site && npm run build` (its `build` script copies the data in first).
 
