@@ -2,10 +2,11 @@
  "channel": "Guru Pashupati",
  "channel_id": "UCnB493fAJ45tqTfhzdVq8Lg",
  "subscriber_count": 313000,
- "extracted_at": "2026-12-02T02:40:30.718893",
+ "extracted_at": "2026-12-02T03:33:23.077150",
  "total_videos": 215,
  "public_videos": 215,
  "unavailable_videos": 0,
+ "with_transcript": 21,
  "videos": [
   {
    "id": "K5dJL3pHd7A",
@@ -42,7 +43,8 @@
     "Ganapati Vighnaharta Tapasya"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": true
   },
   {
    "id": "mtQAV-yJdqk",
@@ -80,7 +82,8 @@
     "Ashta Devi Maryada"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": true
   },
   {
    "id": "YPfJ391uy_U",
@@ -115,7 +118,8 @@
     "Ashta Devi Maryada"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "uZB3M2H5ano",
@@ -149,7 +153,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": true
   },
   {
    "id": "tFf5-N8kjCg",
@@ -187,7 +192,8 @@
     "Ganapati Vighnaharta Tapasya"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": true
   },
   {
    "id": "01vC4A_3jYQ",
@@ -223,7 +229,8 @@
     "Ganapati Vighnaharta Tapasya"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": true
   },
   {
    "id": "LWivamapzH8",
@@ -261,7 +268,8 @@
     "Ganapati Vighnaharta Tapasya"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": true
   },
   {
    "id": "4uQ_8wR53g8",
@@ -294,7 +302,8 @@
     "Ganapati Vighnaharta Tapasya"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": true
   },
   {
    "id": "bGAUMiUqi2Y",
@@ -332,7 +341,8 @@
     "Ganapati Vighnaharta Tapasya"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": true
   },
   {
    "id": "eR6x_gFCjEg",
@@ -370,7 +380,8 @@
     "Ganapati Vighnaharta Tapasya"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": true
   },
   {
    "id": "61q0yE3HI68",
@@ -406,7 +417,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": true
   },
   {
    "id": "D26ZkCuQkgA",
@@ -444,7 +456,8 @@
     "Dharm Upadesh"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": true
   },
   {
    "id": "KKJW5Q3MWdo",
@@ -482,7 +495,8 @@
     "Dharm Upadesh"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": true
   },
   {
    "id": "RMAGlcRe2Ro",
@@ -518,7 +532,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": true
   },
   {
    "id": "WiJP8_Mi1HY",
@@ -554,7 +569,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": true
   },
   {
    "id": "kxZeN3e1loA",
@@ -590,7 +606,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": true
   },
   {
    "id": "YmJwIwJ4TLo",
@@ -625,7 +642,8 @@
     "Dharm Upadesh"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": true
   },
   {
    "id": "nx1m69ay5dk",
@@ -659,7 +677,8 @@
     "Bhairav Baba"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": true
   },
   {
    "id": "4Ghl1D6JXos",
@@ -694,7 +713,8 @@
     "Bhairav Baba"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": true
   },
   {
    "id": "YFbs0CUpsnQ",
@@ -726,7 +746,8 @@
     "Bhairav Baba"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": true
   },
   {
    "id": "WNjBWqX4KD0",
@@ -759,7 +780,8 @@
     "Dharm Upadesh"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": true
   },
   {
    "id": "6MWiOZfAiM4",
@@ -795,7 +817,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "2WoxCHPoq_U",
@@ -823,7 +846,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "2V4pjA_N8Tw",
@@ -858,7 +882,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "9EKNlSmxhzQ",
@@ -889,7 +914,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": true
   },
   {
    "id": "vhxXeKsf8XY",
@@ -920,7 +946,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "jhxf9a18J_M",
@@ -942,7 +969,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "x3c-jAPJCS4",
@@ -971,7 +999,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "adyMDmQ7OWU",
@@ -1007,7 +1036,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "p9Smg9aq35k",
@@ -1037,7 +1067,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "baYj3EVMDiE",
@@ -1063,7 +1094,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "E4o-qtc3CHc",
@@ -1099,7 +1131,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "ShKn2hQdQvY",
@@ -1135,7 +1168,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "Oe-kfS2ywXc",
@@ -1171,7 +1205,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "hw_920zipY4",
@@ -1207,7 +1242,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "mWDD3mU53aI",
@@ -1234,7 +1270,8 @@
     "The HARD Challenge | Sculpt your body with the blessings of Gayatri Devi"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "UvG8XcQFqlk",
@@ -1260,7 +1297,8 @@
     "The HARD Challenge | Sculpt your body with the blessings of Gayatri Devi"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "11t3OFWa8wU",
@@ -1285,7 +1323,8 @@
     "The HARD Challenge | Sculpt your body with the blessings of Gayatri Devi"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "G2VI19RbdHg",
@@ -1311,7 +1350,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "RfQkxr1Q-0Y",
@@ -1336,7 +1376,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "4hg70DaKib8",
@@ -1361,7 +1402,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "BQ8kKCrcGSg",
@@ -1383,7 +1425,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "NV--mAwgGIs",
@@ -1404,7 +1447,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": true
+   "is_short": true,
+   "has_transcript": false
   },
   {
    "id": "PTCBCJwGnQk",
@@ -1434,7 +1478,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "RVe_NE1zrjM",
@@ -1455,7 +1500,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "7E9_95d1Ozo",
@@ -1476,7 +1522,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "scFvX8dyh9g",
@@ -1507,7 +1554,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "MCbERAh0iyE",
@@ -1528,7 +1576,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "E4vtqyj8Edg",
@@ -1555,7 +1604,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "V2Ji_RMQsiA",
@@ -1585,7 +1635,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "cdk7gO4Gago",
@@ -1619,7 +1670,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "EbboPSc7ArU",
@@ -1655,7 +1707,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "PcLeysa_c4s",
@@ -1687,7 +1740,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "pn4aW9BqxhQ",
@@ -1713,7 +1767,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "gUyr2L1R8LA",
@@ -1749,7 +1804,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "z-6x_a07jvM",
@@ -1776,7 +1832,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "ZXQBg5fjS5I",
@@ -1812,7 +1869,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "bSLwcrlFcPw",
@@ -1848,7 +1906,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": true
+   "is_short": true,
+   "has_transcript": false
   },
   {
    "id": "8gbdzMmUc1Q",
@@ -1882,7 +1941,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "ab9bu146xi0",
@@ -1911,7 +1971,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "PWJVgqhRcGk",
@@ -1945,7 +2006,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "uYg3JsaofQo",
@@ -1981,7 +2043,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "z00JLuFVEgU",
@@ -2017,7 +2080,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "vYSGVSXP530",
@@ -2053,7 +2117,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "J1oRNIgHJ34",
@@ -2074,7 +2139,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": true
+   "is_short": true,
+   "has_transcript": false
   },
   {
    "id": "5cuRr8ElKZM",
@@ -2095,7 +2161,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "MrSubqLO0mg",
@@ -2123,7 +2190,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "X_LQCiYuqGg",
@@ -2145,7 +2213,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": true
+   "is_short": true,
+   "has_transcript": false
   },
   {
    "id": "Bo-PYwRYblE",
@@ -2166,7 +2235,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "d0R1Ip_4pDk",
@@ -2200,7 +2270,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "2pd4P5QLJY0",
@@ -2222,7 +2293,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "wrXsRAkV2JA",
@@ -2244,7 +2316,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "UVjB8HyOaIE",
@@ -2281,7 +2354,8 @@
     "Audience QnA 2024"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "M5kiHjWYpYk",
@@ -2302,7 +2376,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "HbigvsByV7I",
@@ -2324,7 +2399,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "xZCo5JJjV8Q",
@@ -2345,7 +2421,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "1eDFUAdwZHI",
@@ -2370,7 +2447,8 @@
     "Heal Your Karmas"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "vyG2NTlZdVc",
@@ -2406,7 +2484,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "W4fc28H2gZA",
@@ -2428,7 +2507,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "oyQn062F9hg",
@@ -2449,7 +2529,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "Vh_D5LXBS7g",
@@ -2470,7 +2551,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "v7-b9JL32E8",
@@ -2493,7 +2575,8 @@
     "Heal Your Karmas"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "6GZCh-SccWw",
@@ -2514,7 +2597,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "wSdr20xSRiM",
@@ -2537,7 +2621,8 @@
     "Heal Your Karmas"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "0T7OItlGBFg",
@@ -2560,7 +2645,8 @@
     "Heal Your Karmas"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "Fc9vCxTdbZU",
@@ -2592,7 +2678,8 @@
     "Must watch"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "jiDD0qB09hQ",
@@ -2619,7 +2706,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "-Q8g-DZ0Gvc",
@@ -2658,7 +2746,8 @@
     "Must watch"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "xGCG-obXBfo",
@@ -2681,7 +2770,8 @@
     "Must watch"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "QQXdVICx4ww",
@@ -2716,7 +2806,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "_EkqIXPgAD0",
@@ -2737,7 +2828,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "XyF4Hf95aqg",
@@ -2760,7 +2852,8 @@
     "Must watch"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "ZgydhgI8x1c",
@@ -2783,7 +2876,8 @@
     "Must watch"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "0ymGp5qZdvk",
@@ -2807,7 +2901,8 @@
     "Must watch"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "5Ucu6BQ5rpU",
@@ -2830,7 +2925,8 @@
     "Must watch"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "7L08yZwwrLk",
@@ -2854,7 +2950,8 @@
     "Must watch"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "-GR-YrPLunc",
@@ -2876,7 +2973,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "4CvX3vLl2IY",
@@ -2898,7 +2996,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "zzeq7W89giI",
@@ -2921,7 +3020,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "WsynYBD7Dt0",
@@ -2942,7 +3042,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": true
+   "is_short": true,
+   "has_transcript": false
   },
   {
    "id": "5ZzNwv-UZpk",
@@ -2964,7 +3065,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "2bwQGET1z6Q",
@@ -2985,7 +3087,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "VkZFRA7YCmE",
@@ -3006,7 +3109,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "-qCgNEBV3qA",
@@ -3029,7 +3133,8 @@
     "Must watch"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "mIY-JZ-C__4",
@@ -3050,7 +3155,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "XaiUnvrZSw8",
@@ -3071,7 +3177,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "UycwpFy49i8",
@@ -3097,7 +3204,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "l62JtRIinfI",
@@ -3131,7 +3239,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": true
+   "is_short": true,
+   "has_transcript": false
   },
   {
    "id": "dc_hP4K6eKc",
@@ -3154,7 +3263,8 @@
     "Must watch"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "AekDgBGjecU",
@@ -3177,7 +3287,8 @@
     "Must watch"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "pGhRD1OldlE",
@@ -3198,7 +3309,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "uZLRsxEmmkk",
@@ -3221,7 +3333,8 @@
     "Must watch"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "P7npDJQbQxQ",
@@ -3242,7 +3355,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "_8CH9cv0hV0",
@@ -3263,7 +3377,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "7rAbsTiMQ0U",
@@ -3284,7 +3399,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "0025cINbUkg",
@@ -3305,7 +3421,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "_xFNjBrFSCs",
@@ -3328,7 +3445,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "yKMqZWlRvLQ",
@@ -3350,7 +3468,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "mxCv_B9sUcI",
@@ -3372,7 +3491,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "p2MOOZ_wwZ0",
@@ -3394,7 +3514,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": true
+   "is_short": true,
+   "has_transcript": false
   },
   {
    "id": "mvXFPtXkDwg",
@@ -3415,7 +3536,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "MQLP0h2uejQ",
@@ -3436,7 +3558,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "zF70HO2c3WM",
@@ -3457,7 +3580,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": true
+   "is_short": true,
+   "has_transcript": false
   },
   {
    "id": "JZj8tdwbdX0",
@@ -3478,7 +3602,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "RWiopvAFvlU",
@@ -3499,7 +3624,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "PLssWObTpBE",
@@ -3520,7 +3646,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "B_4tQHbfpyM",
@@ -3541,7 +3668,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "Z5hljiI4BZw",
@@ -3562,7 +3690,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "AsSJL2za-40",
@@ -3583,7 +3712,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "hYCMFjLlkfI",
@@ -3604,7 +3734,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "8X9uwrbdpDs",
@@ -3625,7 +3756,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "Y-AJ1PS1emI",
@@ -3646,7 +3778,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "DpQM--e7nr8",
@@ -3667,7 +3800,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "GfwzwXSww7k",
@@ -3689,7 +3823,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "nReH7d3AGqc",
@@ -3710,7 +3845,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "sZ9vFvDigZY",
@@ -3731,7 +3867,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "A_CYI1bMYuI",
@@ -3753,7 +3890,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "84RgSiFNJZo",
@@ -3774,7 +3912,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": true
+   "is_short": true,
+   "has_transcript": false
   },
   {
    "id": "xns-o7JgPZc",
@@ -3795,7 +3934,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "s4QsoVmkKSY",
@@ -3817,7 +3957,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "XH727F5NlFY",
@@ -3839,7 +3980,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "-Gzh575x4HE",
@@ -3860,7 +4002,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "PkzR_wT0TR0",
@@ -3881,7 +4024,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "7ejBI8qCtfc",
@@ -3902,7 +4046,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "fhA-4IqggRQ",
@@ -3923,7 +4068,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "nI1FzVSflv0",
@@ -3944,7 +4090,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "d81iuDNas2w",
@@ -3965,7 +4112,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "kxzS-uFHp_Y",
@@ -3986,7 +4134,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "vpJQEQFFY5g",
@@ -4007,7 +4156,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "0QsHJXsvuiI",
@@ -4028,7 +4178,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "tUJ_ivGvmS4",
@@ -4049,7 +4200,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "wRQj2gOI6PI",
@@ -4070,7 +4222,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "Mf_kdSjr0G0",
@@ -4092,7 +4245,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "OPWg2EPhans",
@@ -4113,7 +4267,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "9OM8QiXS4fs",
@@ -4134,7 +4289,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "i_ZRCAUlqZg",
@@ -4155,7 +4311,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "TB4cMfzmPZc",
@@ -4176,7 +4333,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "9ylAgBDBTkg",
@@ -4198,7 +4356,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "mQR2V462WdQ",
@@ -4219,7 +4378,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "3E-OanOkgJo",
@@ -4240,7 +4400,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "hwryCf5PvCc",
@@ -4274,7 +4435,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "kNWz0ekdc1w",
@@ -4295,7 +4457,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "gB9ICktJ5mk",
@@ -4316,7 +4479,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": true
+   "is_short": true,
+   "has_transcript": false
   },
   {
    "id": "Ba5uSkPjsCI",
@@ -4337,7 +4501,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "cJ_xjpZrAKw",
@@ -4358,7 +4523,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "2djxkmB69Xc",
@@ -4380,7 +4546,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "9erD-NJztng",
@@ -4401,7 +4568,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "2y9glr8_R1c",
@@ -4422,7 +4590,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "YR3KOhw8iwE",
@@ -4443,7 +4612,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "R_FiBFpLgKg",
@@ -4464,7 +4634,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": true
+   "is_short": true,
+   "has_transcript": false
   },
   {
    "id": "usjve9ku98I",
@@ -4485,7 +4656,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "282tGZri6YI",
@@ -4506,7 +4678,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "vN4v8JhdLN0",
@@ -4527,7 +4700,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "11uTs9QL5Yk",
@@ -4548,7 +4722,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "RnZpaJC9ScE",
@@ -4569,7 +4744,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "0JBuL1q4TCg",
@@ -4590,7 +4766,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "Y5NKJqlAyXo",
@@ -4613,7 +4790,8 @@
     "Healing Essentials"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "cq_Xc0buUGg",
@@ -4634,7 +4812,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "v1DP_PSeRNY",
@@ -4656,7 +4835,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "OkgIgs41AsQ",
@@ -4677,7 +4857,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "L_MCkf55Qow",
@@ -4698,7 +4879,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "HadqaqvQJ6A",
@@ -4719,7 +4901,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "AeiQXyI-ejQ",
@@ -4741,7 +4924,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "nw83_t_D0jA",
@@ -4764,7 +4948,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": true
+   "is_short": true,
+   "has_transcript": false
   },
   {
    "id": "ENG2WuC5a_Q",
@@ -4785,7 +4970,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "LWi9N9L2Wm8",
@@ -4806,7 +4992,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "0wnH5MsHIrM",
@@ -4827,7 +5014,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "h4DeaWd-EX4",
@@ -4850,7 +5038,8 @@
     "Bhagavad Gita by Guru Pashupati"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "8NBhegtOOUY",
@@ -4873,7 +5062,8 @@
     "Bhagavad Gita by Guru Pashupati"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "x7arvS132Qs",
@@ -4896,7 +5086,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "zWHyC0K8KGA",
@@ -4917,7 +5108,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "ge7ChpDv9Wk",
@@ -4938,7 +5130,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "SqwPzbNb2Vc",
@@ -4959,7 +5152,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": true
+   "is_short": true,
+   "has_transcript": false
   },
   {
    "id": "jrV0k35SceM",
@@ -4982,7 +5176,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "WyDJRP19n-Q",
@@ -5005,7 +5200,8 @@
     "Healing Essentials"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "1s6aT8uUILw",
@@ -5026,7 +5222,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "8woLY4X356Y",
@@ -5049,7 +5246,8 @@
     "Healing Essentials"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "nWJQfcwb9es",
@@ -5072,7 +5270,8 @@
     "Healing Essentials"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "qhdnDvxvCuQ",
@@ -5095,7 +5294,8 @@
     "Healing Essentials"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "m7RrCWxUe_w",
@@ -5118,7 +5318,8 @@
     "Healing Essentials"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "zUswq7xe-dM",
@@ -5142,7 +5343,8 @@
     "Healing Essentials"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "Nk1HWgDAbwc",
@@ -5165,7 +5367,8 @@
     "Healing Essentials"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "LQryCDmU5iw",
@@ -5188,7 +5391,8 @@
     "Healing Essentials"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "DWUciPunpC4",
@@ -5211,7 +5415,8 @@
     "Healing Essentials"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "0cpP6VdQUno",
@@ -5234,7 +5439,8 @@
     "Healing Essentials"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "cEdxJUvrtVc",
@@ -5257,7 +5463,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "XSksfQQf0x4",
@@ -5279,7 +5486,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "KIklT4Dorwc",
@@ -5300,7 +5508,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "iYu2PzZG9oQ",
@@ -5323,7 +5532,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "35m_ZLN3j5A",
@@ -5347,7 +5557,8 @@
     "Healing Essentials"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "z6VVxQPx_3s",
@@ -5369,7 +5580,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "wTjwR4emb1Y",
@@ -5391,7 +5603,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": true
+   "is_short": true,
+   "has_transcript": false
   },
   {
    "id": "mZmOJHUbmyo",
@@ -5412,7 +5625,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "XJxLcfhptmw",
@@ -5433,7 +5647,8 @@
    ],
    "playlists": [],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   },
   {
    "id": "rl9xKaD85dk",
@@ -5456,7 +5671,8 @@
     "Heal Your Karmas"
    ],
    "availability": "public",
-   "is_short": false
+   "is_short": false,
+   "has_transcript": false
   }
  ]
 }

@@ -53,5 +53,8 @@ node_modules/
 site/dist/
 site/public/data/videos_enriched.json
 
+# Transcript workspace (large; re-fetch with scripts/fetch_transcripts.py)
+data/transcripts/raw/
+
 # OS
 .DS_Store

@@ -48,6 +48,33 @@ links are stripped before scoring so they don't tag everything as lineage conten
 Taxonomy rationale: `docs/taxonomy.md`. Around 20% of videos remain "General / Other" —
 those need manual review, not more keywords.
 
+## Artifacts and where they surface
+
+| Artifact | Contents | Shown on the site as |
+|---|---|---|
+| `data/channel_videos_raw.json` | yt-dlp channel dump: id, title, duration, thumbnail | source of truth for the catalogue |
+| `data/metadata_cache/<id>.json` | per-video date, views, likes, tags, full description | detail page "At a glance", tag chips, description block |
+| `data/transcripts/raw/<id>.<lang>.json3` | raw YouTube captions (not committed, re-fetchable) | input for the transcript builder |
+| `data/transcripts/<id>.json` | cleaned timestamped transcript (`t` seconds + text) | detail page transcript panel, in-page phrase search, timestamp deep links |
+| `data/transcripts_index.json` | `[id, full text]` pairs | offline search tooling (not shipped — 2 MB+) |
+| `data/playlists.json` + `playlist_cache/` | official playlists and membership | `/playlists/` page, playlist chips, playlist filter |
+| `data/videos_enriched.json` | the merged dataset (215 records) | archive grid, category pages, detail pages, sitemap |
+| `docs/taxonomy.md` | category keyword lists and rationale | category pages (`/c/<slug>/`) |
+| `data/clickup_task_map.json` | video id → ClickUp task id | not displayed (internal curation mirror) |
+| `site/dist/` | built site: 215 detail pages + 11 category pages + collections | deployed to Cloudflare Pages |
+
+## Pages
+
+| Route | Purpose |
+|---|---|
+| `/` | filterable archive grid (search, categories, playlists, language, transcript-only filter) |
+| `/v/<videoId>/` | one page per talk: embed link, full metadata, description, tags, transcript with timestamps, related talks, JSON-LD |
+| `/c/<category-slug>/` | server-rendered list for each theme, crawlable |
+| `/playlists/` | official playlists with counts/views plus all theme buckets |
+| `/sitemap.xml` | generated at build: home, collections, 11 categories, 215 talks |
+
+Deep links on the grid: `/?cat=Karma%20%26%20Mahapaap&pl=Heal%20Your%20Karmas&q=mantra&lang=Hindi&sort=views`.
+
 ## Deploy
 
 **Live: https://guru-pashupati-archive.pages.dev** (Cloudflare Pages, direct upload).

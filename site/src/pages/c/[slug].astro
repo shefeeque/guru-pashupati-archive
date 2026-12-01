@@ -1,0 +1,75 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import {
+  categories,
+  videosInCategory,
+  slugify,
+  CATEGORY_BLURB,
+  CAT_COLORS,
+  fmtViews,
+  fmtDate,
+} from '../../lib/content';
+
+export async function getStaticPaths() {
+  return categories().map((category) => ({
+    params: { slug: slugify(category) },
+    props: { category },
+  }));
+}
+
+const { category } = Astro.props as { category: string };
+const videos = videosInCategory(category);
+const BASE = import.meta.env.BASE_URL;
+const color = CAT_COLORS[category] || '#71717a';
+const totalViews = videos.reduce((sum, v) => sum + (v.view_count || 0), 0);
+---
+
+<Layout
+  title={`${category} — Guru Pashupati Archive`}
+  description={`${videos.length} talks on ${category.toLowerCase()} from Guru Pashupati. ${CATEGORY_BLURB[category] || ''}`}
+>
+  <div class="max-w-5xl mx-auto px-6">
+    <header class="border-b border-zinc-800 py-4 flex items-center justify-between">
+      <a href={BASE} class="flex items-center gap-x-3 group">
+        <span class="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-zinc-950 text-lg">☯</span>
+        <span class="leading-tight">
+          <span class="title-font text-base tracking-tighter block group-hover:text-white">Guru Pashupati</span>
+          <span class="text-[10px] text-zinc-500 block -mt-0.5">Resources Archive</span>
+        </span>
+      </a>
+      <a href={BASE} class="text-xs px-3 py-1.5 rounded-lg border border-zinc-800 hover:bg-zinc-900">← All videos</a>
+    </header>
+
+    <main class="py-10">
+      <div class="text-[10px] font-mono tracking-[2px] mb-2" style={`color:${color}`}>CATEGORY</div>
+      <h1 class="title-font text-3xl tracking-tight mb-3">{category}</h1>
+      <p class="text-sm text-zinc-400 max-w-2xl leading-relaxed">{CATEGORY_BLURB[category]}</p>
+      <p class="text-[11px] font-mono text-zinc-500 mt-3">
+        {videos.length} talks · {fmtViews(totalViews)} views combined · most recent {fmtDate(videos[0]?.upload_date ?? null)}
+      </p>
+
+      <ol class="mt-8 divide-y divide-zinc-800 border-y border-zinc-800">
+        {videos.map((v) => (
+          <li>
+            <a href={`${BASE}v/${v.id}/`} class="flex gap-4 py-3 group hover:bg-zinc-900/60 -mx-3 px-3 rounded-lg">
+              <img src={v.thumbnail} alt="" loading="lazy" class="w-28 h-16 rounded object-cover shrink-0" />
+              <div class="min-w-0 flex-1">
+                <div class="text-sm leading-snug group-hover:text-white line-clamp-2">{v.title}</div>
+                <div class="mt-1 text-[10px] font-mono text-zinc-500 flex flex-wrap gap-x-3">
+                  <span>{fmtDate(v.upload_date)}</span>
+                  <span>{fmtViews(v.view_count)} views</span>
+                  <span>{v.duration_string || ''}</span>
+                  {v.has_transcript && <span class="text-emerald-500">transcript</span>}
+                </div>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ol>
+
+      <p class="mt-8 text-xs text-zinc-500">
+        Prefer filters? <a href={`${BASE}?cat=${encodeURIComponent(category)}`} class="text-emerald-400 hover:underline">Open this category in the archive grid →</a>
+      </p>
+    </main>
+  </div>
+</Layout>

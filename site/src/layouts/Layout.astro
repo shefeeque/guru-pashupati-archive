@@ -1,9 +1,17 @@
 ---
 export interface Props {
   title: string;
+  description?: string;
+  image?: string;
+  type?: string;
 }
 
-const { title } = Astro.props;
+const {
+  title,
+  description = "Complete archive of Guru Pashupati's YouTube teachings — 215 videos with dates, views, playlists and theme tags. Searchable by category, practice and language.",
+  image = 'https://i.ytimg.com/vi/D26ZkCuQkgA/hqdefault.jpg',
+  type = 'website',
+} = Astro.props;
 ---
 
 <!doctype html>
@@ -13,17 +21,17 @@ const { title } = Astro.props;
     <meta name="viewport" content="width=device-width" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <meta name="generator" content={Astro.generator} />
-    <meta name="description" content="Complete archive of Guru Pashupati's YouTube teachings — 215 videos with dates, views, playlists and theme tags. Searchable by category, practice and language." />
+    <meta name="description" content={description} />
     <meta name="theme-color" content="#09090b" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={type} />
     <meta property="og:title" content={title} />
-    <meta property="og:description" content="Categorized archive of Guru Pashupati's teachings: sadhana, karma, health, lineage and dharma, searchable and linked to the official channel." />
-    <meta property="og:image" content="https://i.ytimg.com/vi/D26ZkCuQkgA/hqdefault.jpg" />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
     <meta name="twitter:card" content="summary_large_image" />
     <title>{title}</title>
     <style>
       @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap');
-      
+
       :root {
         --font-sans: 'Inter', system-ui, sans-serif;
       }
@@ -40,6 +48,9 @@ const { title } = Astro.props;
       .resource-card:hover {
         transform: translateY(-2px);
         box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+      }
+      ::selection {
+        background: #34d39933;
       }
     </style>
   </head>

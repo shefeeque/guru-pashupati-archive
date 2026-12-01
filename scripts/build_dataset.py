@@ -286,6 +286,7 @@ def main():
             "playlists": membership.get(vid, []),
             "availability": "public" if available else "private_or_removed",
             "is_short": bool(duration_seconds and duration_seconds < 95),
+            "has_transcript": (DATA_DIR / "transcripts" / f"{vid}.json").exists(),
         })
         if not available:
             unavailable += 1
@@ -301,6 +302,7 @@ def main():
         "total_videos": len(videos),
         "public_videos": len(videos) - unavailable,
         "unavailable_videos": unavailable,
+        "with_transcript": sum(1 for v in videos if v["has_transcript"]),
         "videos": videos,
     }
     (DATA_DIR / "videos_enriched.json").write_text(
@@ -332,7 +334,8 @@ def main():
     print("languages:", langs)
     print("with date:", sum(1 for v in videos if v["upload_date"]),
           "with views:", sum(1 for v in videos if v["view_count"] is not None),
-          "in playlist:", sum(1 for v in videos if v["playlists"]))
+          "in playlist:", sum(1 for v in videos if v["playlists"]),
+          "with transcript:", sum(1 for v in videos if v["has_transcript"]))
 
 
 if __name__ == "__main__":

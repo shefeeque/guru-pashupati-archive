@@ -1,0 +1,245 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import {
+  getVideos,
+  getTranscript,
+  related,
+  fmtViews,
+  fmtDate,
+  fmtClock,
+  CAT_COLORS,
+} from '../../lib/content';
+import type { Video } from '../../lib/content';
+
+export async function getStaticPaths() {
+  return getVideos().map((video) => ({ params: { id: video.id }, props: { video } }));
+}
+
+const { video } = Astro.props as { video: Video };
+const transcript = getTranscript(video.id);
+const rel = related(video, 6);
+const BASE = import.meta.env.BASE_URL;
+const watchUrl = `https://www.youtube.com/watch?v=${video.id}`;
+
+const iso = video.duration_seconds
+  ? `PT${Math.floor(video.duration_seconds / 3600)}H${Math.floor((video.duration_seconds % 3600) / 60)}M${video.duration_seconds % 60}S`
+  : undefined;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoObject',
+  name: video.title,
+  description: video.description || `${video.title} — Guru Pashupati`,
+  thumbnailUrl: [video.thumbnail],
+  uploadDate: video.upload_date ? `${video.upload_date}T00:00:00Z` : undefined,
+  duration: iso,
+  contentUrl: watchUrl,
+  embedUrl: `https://www.youtube.com/embed/${video.id}`,
+  inLanguage: video.language === 'Hindi' ? 'hi' : 'en',
+  ...(video.view_count != null
+    ? { interactionStatistic: { '@type': 'InteractionCounter', interactionType: 'https://schema.org/WatchAction', userInteractionCount: video.view_count } }
+    : {}),
+};
+---
+
+<Layout
+  title={`${video.title} — Guru Pashupati Archive`}
+  description={video.description?.slice(0, 155) || `${video.title}. Guru Pashupati archive with transcript, tags and full metadata.`}
+  image={video.thumbnail}
+  type="video.other"
+>
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+
+  <div class="max-w-6xl mx-auto px-6">
+    <header class="border-b border-zinc-800 py-4 flex items-center justify-between gap-4">
+      <a href={BASE} class="flex items-center gap-x-3 group">
+        <span class="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-zinc-950 text-lg">☯</span>
+        <span class="leading-tight">
+          <span class="title-font text-base tracking-tighter block group-hover:text-white">Guru Pashupati</span>
+          <span class="text-[10px] text-zinc-500 block -mt-0.5">Resources Archive</span>
+        </span>
+      </a>
+      <div class="flex items-center gap-2 text-xs">
+        <a href={BASE} class="px-3 py-1.5 rounded-lg border border-zinc-800 hover:bg-zinc-900">← All videos</a>
+        <a href={watchUrl} target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white">Watch on YouTube</a>
+      </div>
+    </header>
+
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-8 py-8">
+      <article class="lg:col-span-8">
+        <div class="text-[10px] font-mono tracking-[2px] text-emerald-400 mb-2">
+          {video.is_short ? 'SHORT' : 'TALK'} · {fmtDate(video.upload_date)} · {fmtViews(video.view_count)} VIEWS
+        </div>
+        <h1 class="title-font text-2xl md:text-3xl leading-tight tracking-tight mb-4">{video.title}</h1>
+
+        <div class="flex flex-wrap gap-1.5 mb-5">
+          {video.categories.map((cat) => {
+            const color = CAT_COLORS[cat] || '#71717a';
+            return (
+              <a
+                href={`${BASE}?cat=${encodeURIComponent(cat)}`}
+                class="text-[11px] px-2 py-0.5 rounded-full"
+                style={`background:${color}18;color:${color};border:1px solid ${color}33`}
+              >
+                {cat}
+              </a>
+            );
+          })}
+          {video.playlists.map((pl) => (
+            <a
+              href={`${BASE}?pl=${encodeURIComponent(pl)}`}
+              class="text-[11px] px-2 py-0.5 rounded-full border border-zinc-700 text-zinc-400 hover:bg-zinc-900"
+            >
+              ▤ {pl}
+            </a>
+          ))}
+        </div>
+
+        <a
+          href={watchUrl}
+          target="_blank"
+          rel="noopener"
+          class="group block relative aspect-video rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-900"
+        >
+          <img src={video.thumbnail} alt="" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition" />
+          <span class="absolute inset-0 flex items-center justify-center">
+            <span class="w-14 h-14 rounded-full bg-red-600/90 flex items-center justify-center text-white text-xl pl-1">▶</span>
+          </span>
+          <span class="absolute bottom-2 right-2 text-[11px] font-mono px-2 py-0.5 rounded bg-black/80">
+            {video.duration_string || ''}
+          </span>
+        </a>
+
+        {video.description ? (
+          <section class="mt-6">
+            <h2 class="text-[11px] font-mono tracking-[2px] text-zinc-500 mb-2">ABOUT THIS TALK</h2>
+            <p class="text-sm text-zinc-300 leading-relaxed whitespace-pre-line">{video.description}</p>
+          </section>
+        ) : (
+          <p class="mt-6 text-sm text-zinc-500">No description was published with this video.</p>
+        )}
+
+        {video.tags.length > 0 && (
+          <section class="mt-6">
+            <h2 class="text-[11px] font-mono tracking-[2px] text-zinc-500 mb-2">TAGS</h2>
+            <div class="flex flex-wrap gap-1.5">
+              {video.tags.map((t) => (
+                <span class="text-[11px] px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-400">{t}</span>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section class="mt-8" id="transcript">
+          <div class="flex items-baseline justify-between gap-4 mb-3">
+            <h2 class="text-[11px] font-mono tracking-[2px] text-zinc-500">
+              TRANSCRIPT {transcript ? `· ${transcript.words.toLocaleString()} WORDS` : ''}
+            </h2>
+            {transcript && (
+              <span class="text-[10px] font-mono text-zinc-600">auto-captions · {transcript.lang}</span>
+            )}
+          </div>
+
+          {transcript ? (
+            <div class="rounded-2xl border border-zinc-800 bg-zinc-900/40">
+              <div class="flex items-center gap-2 px-3 py-2 border-b border-zinc-800">
+                <input
+                  id="tx-filter"
+                  type="search"
+                  placeholder="Find a phrase in this talk…"
+                  class="flex-1 bg-zinc-950 border border-zinc-800 focus:border-zinc-600 rounded-lg px-3 py-1.5 text-xs outline-none"
+                />
+                <span id="tx-count" class="text-[10px] font-mono text-zinc-500 whitespace-nowrap">
+                  {transcript.segments.length} passages
+                </span>
+              </div>
+              <div id="tx-body" class="max-h-[28rem] overflow-y-auto px-3 py-2 space-y-1.5 text-sm">
+                {transcript.segments.map((s) => (
+                  <p class="tx-seg flex gap-3 leading-relaxed" data-text={s.text.toLowerCase()}>
+                    <a
+                      href={`${watchUrl}&t=${s.t}s`}
+                      target="_blank"
+                      rel="noopener"
+                      class="shrink-0 text-[10px] font-mono text-zinc-600 hover:text-emerald-400 pt-1 w-11 text-right"
+                    >
+                      {fmtClock(s.t)}
+                    </a>
+                    <span class="text-zinc-300">{s.text}</span>
+                  </p>
+                ))}
+              </div>
+              <div class="px-3 py-2 border-t border-zinc-800 text-[10px] text-zinc-600 font-mono">
+                Timestamps open the talk at that moment on YouTube. Captions are machine-generated and may contain errors.
+              </div>
+            </div>
+          ) : (
+            <p class="text-sm text-zinc-500">
+              No captions are available for this video, so there is no transcript yet.
+              <a href={watchUrl} target="_blank" rel="noopener" class="text-emerald-400 hover:underline ml-1">Watch on YouTube</a>
+            </p>
+          )}
+        </section>
+      </article>
+
+      <aside class="lg:col-span-4 space-y-6">
+        <section class="rounded-2xl border border-zinc-800 p-4">
+          <h2 class="text-[11px] font-mono tracking-[2px] text-zinc-500 mb-3">AT A GLANCE</h2>
+          <dl class="text-xs space-y-2">
+            <div class="flex justify-between gap-4"><dt class="text-zinc-500">Published</dt><dd class="font-mono">{fmtDate(video.upload_date)}</dd></div>
+            <div class="flex justify-between gap-4"><dt class="text-zinc-500">Views</dt><dd class="font-mono">{video.view_count != null ? video.view_count.toLocaleString() : '—'}</dd></div>
+            <div class="flex justify-between gap-4"><dt class="text-zinc-500">Likes</dt><dd class="font-mono">{video.like_count != null ? video.like_count.toLocaleString() : '—'}</dd></div>
+            <div class="flex justify-between gap-4"><dt class="text-zinc-500">Duration</dt><dd class="font-mono">{video.duration_string || '—'}</dd></div>
+            <div class="flex justify-between gap-4"><dt class="text-zinc-500">Language</dt><dd>{video.language}</dd></div>
+            <div class="flex justify-between gap-4"><dt class="text-zinc-500">Video ID</dt><dd class="font-mono text-[10px] text-zinc-500">{video.id}</dd></div>
+          </dl>
+        </section>
+
+        <section>
+          <h2 class="text-[11px] font-mono tracking-[2px] text-zinc-500 mb-3">RELATED</h2>
+          <div class="space-y-2">
+            {rel.map((r) => (
+              <a
+                href={`${BASE}v/${r.id}/`}
+                class="flex gap-3 rounded-xl border border-zinc-800 hover:border-zinc-700 p-2 group"
+              >
+                <img src={r.thumbnail} alt="" loading="lazy" class="w-20 h-12 rounded object-cover shrink-0" />
+                <span class="text-[11px] leading-snug line-clamp-2 group-hover:text-white">{r.title}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-zinc-800 p-4 text-[11px] text-zinc-500 leading-relaxed">
+          Unofficial study archive. The talk belongs to Guru Pashupati and Trilok Akhada — every entry links back to the
+          official source.
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const filter = document.getElementById('tx-filter') as HTMLInputElement | null;
+    const count = document.getElementById('tx-count');
+    const body = document.getElementById('tx-body');
+    if (filter && body && count) {
+      const segs = Array.from(body.querySelectorAll<HTMLElement>('.tx-seg'));
+      const update = () => {
+        const q = filter.value.toLowerCase().trim();
+        let shown = 0;
+        for (const seg of segs) {
+          const hit = !q || (seg.dataset.text || '').includes(q);
+          seg.style.display = hit ? '' : 'none';
+          if (hit) shown++;
+        }
+        count.textContent = q ? `${shown} match${shown === 1 ? '' : 'es'}` : `${segs.length} passages`;
+      };
+      filter.addEventListener('input', update);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement?.tagName !== 'INPUT') {
+          e.preventDefault();
+          filter.focus();
+        }
+      });
+    }
+  </script>
+</Layout>

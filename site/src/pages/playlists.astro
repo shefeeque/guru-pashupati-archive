@@ -1,0 +1,72 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { playlists, categories, slugify, fmtViews, fmtDate } from '../lib/content';
+
+const lists = playlists();
+const cats = categories();
+const BASE = import.meta.env.BASE_URL;
+const total = lists.reduce((n, l) => n + l.videos.length, 0);
+---
+
+<Layout
+  title="Playlists & categories — Guru Pashupati Archive"
+  description="Official playlists and every theme bucket in the Guru Pashupati archive, with talk counts and view totals."
+>
+  <div class="max-w-5xl mx-auto px-6">
+    <header class="border-b border-zinc-800 py-4 flex items-center justify-between">
+      <a href={BASE} class="flex items-center gap-x-3 group">
+        <span class="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-zinc-950 text-lg">☯</span>
+        <span class="leading-tight">
+          <span class="title-font text-base tracking-tighter block group-hover:text-white">Guru Pashupati</span>
+          <span class="text-[10px] text-zinc-500 block -mt-0.5">Resources Archive</span>
+        </span>
+      </a>
+      <a href={BASE} class="text-xs px-3 py-1.5 rounded-lg border border-zinc-800 hover:bg-zinc-900">← All videos</a>
+    </header>
+
+    <main class="py-10">
+      <h1 class="title-font text-3xl tracking-tight mb-2">Collections</h1>
+      <p class="text-sm text-zinc-400 max-w-2xl">
+        Two ways into the archive: the official playlists as published on YouTube, and the theme buckets
+        generated from titles, tags and descriptions.
+      </p>
+
+      <section class="mt-10">
+        <div class="flex items-baseline justify-between mb-3">
+          <h2 class="text-[11px] font-mono tracking-[2px] text-zinc-500">OFFICIAL PLAYLISTS</h2>
+          <span class="text-[10px] font-mono text-zinc-600">{lists.length} playlists · {total} placements</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {lists.map((l) => (
+            <a href={`${BASE}?pl=${encodeURIComponent(l.title)}`} class="rounded-2xl border border-zinc-800 p-4 hover:border-zinc-700 hover:bg-zinc-900/60 group">
+              <div class="flex items-baseline justify-between gap-3">
+                <h3 class="text-sm group-hover:text-white">{l.title}</h3>
+                <span class="text-[10px] font-mono text-zinc-500 shrink-0">{l.videos.length} talks</span>
+              </div>
+              <p class="mt-2 text-[11px] text-zinc-500 line-clamp-2">{l.videos[0]?.title}</p>
+              <p class="mt-1 text-[10px] font-mono text-zinc-600">
+                {fmtViews(l.videos.reduce((n, v) => n + (v.view_count || 0), 0))} views · since {fmtDate(
+                  l.videos.map((v) => v.upload_date).filter(Boolean).sort()[0] ?? null,
+                )}
+              </p>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section class="mt-12">
+        <div class="flex items-baseline justify-between mb-3">
+          <h2 class="text-[11px] font-mono tracking-[2px] text-zinc-500">THEMES</h2>
+          <span class="text-[10px] font-mono text-zinc-600">{cats.length} categories</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {cats.map((c) => (
+            <a href={`${BASE}c/${slugify(c)}/`} class="rounded-xl border border-zinc-800 px-4 py-3 hover:border-zinc-700 hover:bg-zinc-900/60 text-sm">
+              {c}
+            </a>
+          ))}
+        </div>
+      </section>
+    </main>
+  </div>
+</Layout>

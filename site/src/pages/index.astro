@@ -6,6 +6,7 @@ import Layout from '../layouts/Layout.astro';
 ---
 
 <Layout title="Guru Pashupati • Resources Archive">
+  <meta name="archive-base" content={import.meta.env.BASE_URL} />
   <div class="max-w-7xl mx-auto px-6">
     <!-- Header -->
     <header class="border-b border-zinc-800 py-6 flex items-center justify-between">
@@ -19,7 +20,10 @@ import Layout from '../layouts/Layout.astro';
         </div>
       </div>
       <div class="flex items-center gap-3 text-sm">
-        <a href="https://github.com" target="_blank" class="px-3 py-1.5 rounded-lg border border-zinc-800 hover:bg-zinc-900 flex items-center gap-2 text-xs">
+        <a href={`${import.meta.env.BASE_URL}playlists/`} class="px-3 py-1.5 rounded-lg border border-zinc-800 hover:bg-zinc-900 flex items-center gap-2 text-xs">
+          <span>Collections</span>
+        </a>
+        <a href="https://github.com/shefeeque/guru-pashupati-archive" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-zinc-800 hover:bg-zinc-900 flex items-center gap-2 text-xs">
           <span>GitHub</span>
         </a>
         <a href="https://www.youtube.com/@gurupashupati" target="_blank" 
@@ -113,10 +117,12 @@ import Layout from '../layouts/Layout.astro';
   </div>
 
   <script>
+    const BASE = (document.querySelector('meta[name="archive-base"]') as HTMLMetaElement)?.content || '/';
     let allVideos = [];
     let activeCategories = new Set();
     let activePlaylists = new Set();
     let currentLang = null;
+    let onlyTranscripts = false;
     let currentView = 'grid';
     let currentSort = 'newest';
 
@@ -133,6 +139,7 @@ import Layout from '../layouts/Layout.astro';
           }));
 
         renderAllFilters();
+        applyDeepLinks();
         applyFilters();
         updateStats();
       } catch (err) {
@@ -237,6 +244,48 @@ import Layout from '../layouts/Layout.astro';
         };
         quick.appendChild(b);
       });
+
+      const tx = document.createElement('button');
+      tx.className = 'px-3 py-1 text-xs rounded-full border border-emerald-800 text-emerald-400 hover:bg-emerald-950/40';
+      tx.textContent = 'With transcript';
+      tx.onclick = () => {
+        onlyTranscripts = !onlyTranscripts;
+        tx.classList.toggle('bg-emerald-900/40', onlyTranscripts);
+        applyFilters();
+      };
+      quick.appendChild(tx);
+    }
+
+    function applyDeepLinks() {
+      // Allows sharing a filtered view: ?cat=Karma%20%26%20Mahapaap&pl=Heal%20Your%20Karmas&q=mantra
+      const params = new URLSearchParams(location.search);
+      const cat = params.get('cat');
+      const pl = params.get('pl');
+      const q = params.get('q');
+      const lang = params.get('lang');
+      const sort = params.get('sort');
+
+      if (cat) activeCategories.add(cat);
+      if (pl) activePlaylists.add(pl);
+      if (lang) currentLang = lang;
+      if (sort) {
+        const sel = document.getElementById('sort-select') as HTMLSelectElement | null;
+        if (sel) { sel.value = sort; currentSort = sort; }
+      }
+      if (q) {
+        const input = document.getElementById('search') as HTMLInputElement | null;
+        if (input) input.value = q;
+      }
+
+      document.querySelectorAll('#category-filters button').forEach((b) => {
+        if (activeCategories.has((b as HTMLElement).textContent || '')) b.classList.add('bg-zinc-800', 'border-zinc-600');
+      });
+      document.querySelectorAll('#playlist-filters button').forEach((b) => {
+        if (activePlaylists.has((b as HTMLElement).textContent || '')) b.classList.add('bg-zinc-800', 'border-zinc-600');
+      });
+      document.querySelectorAll('#quick-filters button').forEach((b) => {
+        if ((b as HTMLElement).textContent === currentLang) b.classList.add('bg-zinc-800');
+      });
     }
 
     function applyFilters() {
@@ -248,6 +297,7 @@ import Layout from '../layouts/Layout.astro';
           if (!hay.includes(q)) return false;
         }
         if (currentLang && v.language !== currentLang) return false;
+        if (onlyTranscripts && !v.has_transcript) return false;
         if (activeCategories.size > 0) {
           const hasCat = (v.categories || []).some((c: string) => activeCategories.has(c));
           if (!hasCat) return false;
@@ -293,8 +343,8 @@ import Layout from '../layouts/Layout.astro';
 
     function fmtViews(n: number | null | undefined) {
       if (n == null) return '';
-      if (n >= 1e7) return (n / 1e7).toFixed(1).replace(/\.0$/, '') + 'Cr';
-      if (n >= 1e5) return (n / 1e5).toFixed(1).replace(/\.0$/, '') + 'L';
+      if (n >= 1e9) return (n / 1e9).toFixed(1).replace(/\.0$/, '') + 'B';
+      if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
       if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
       return String(n);
     }
@@ -328,12 +378,13 @@ import Layout from '../layouts/Layout.astro';
           }).join('');
           const dur = v.duration_string || (v.duration_seconds ? Math.floor(v.duration_seconds / 60) + ' min' : '');
           el.innerHTML = `
-            <a href="${v.url}" target="_blank" rel="noopener" class="resource-card bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden flex flex-col h-full group">
+            <a href="${BASE}v/${v.id}/" class="resource-card bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden flex flex-col h-full group">
               <div class="relative aspect-video bg-zinc-950 overflow-hidden">
                 <img src="${v.thumbnail}" alt="" loading="lazy"
                      class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity" />
                 ${dur ? `<span class="absolute bottom-1.5 right-1.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/80 text-zinc-200">${dur}</span>` : ''}
                 ${v.is_short ? `<span class="absolute top-1.5 left-1.5 text-[9px] font-mono px-1.5 py-0.5 rounded bg-red-600/90 text-white">SHORT</span>` : ''}
+                ${v.has_transcript ? `<span class="absolute top-1.5 right-1.5 text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-600/90 text-white" title="Transcript available">TX</span>` : ''}
               </div>
               <div class="p-3 flex flex-col flex-1">
                 <h3 class="font-medium text-[13px] leading-snug line-clamp-2 mb-2" title="${esc(v.title)}">${esc(v.title)}</h3>
@@ -367,7 +418,7 @@ import Layout from '../layouts/Layout.astro';
           const dur = v.duration_string || '';
           const cats = (v.categories || []).join(', ');
           tr.innerHTML = `
-            <td class="py-2 pr-3"><a href="${v.url}" target="_blank" rel="noopener" class="hover:underline">${esc(v.title)}</a></td>
+            <td class="py-2 pr-3"><a href="${BASE}v/${v.id}/" class="hover:underline">${esc(v.title)}</a></td>
             <td class="py-2 pr-3 text-xs text-zinc-400 font-mono whitespace-nowrap">${fmtDate(v.upload_date)}</td>
             <td class="py-2 pr-3 text-xs text-zinc-400 font-mono whitespace-nowrap">${v.view_count != null ? fmtViews(v.view_count) : ''}</td>
             <td class="py-2 pr-3 text-xs text-zinc-400 font-mono whitespace-nowrap">${dur}</td>
@@ -385,7 +436,8 @@ import Layout from '../layouts/Layout.astro';
       const el = document.getElementById('stats');
       const withViews = allVideos.filter((v: any) => v.view_count != null).length;
       const newest = allVideos.reduce((a: any, v: any) => ((v.upload_date || '') > (a || '') ? v.upload_date : a), '');
-      if (el) el.innerHTML = `${allVideos.length} videos • ${uniqueCats.size} categories • ${withViews} with stats<br/>updated ${newest ? fmtDate(newest) : ''}`;
+      const withTx = allVideos.filter((v: any) => v.has_transcript).length;
+      if (el) el.innerHTML = `${allVideos.length} videos • ${uniqueCats.size} categories • ${withTx} transcripts<br/>updated ${newest ? fmtDate(newest) : ''}`;
     }
 
     function setView(mode: string) {
