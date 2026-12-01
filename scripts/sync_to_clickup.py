@@ -109,15 +109,24 @@ def api(method, path, payload=None, params=None):
 
 
 def fetch_fields():
+    """Map field_id -> {label: value}.
+
+    ClickUp quirk: drop_down fields are written with the option's *orderindex*
+    (integer), while labels fields take option *ids* (UUIDs). Sending a UUID to a
+    dropdown silently no-ops, which is how the first pass left Language/Source empty.
+    """
     fields = api("GET", f"/list/{LIST_ID}/field").get("fields", [])
-    options = {}
+    out = {}
     for f in fields:
-        if f["id"] in FIELD_IDS.values():
-            options[f["id"]] = {
-                (o.get("label") or o.get("name", "")).lower().strip(): o["id"]
-                for o in (f.get("type_config") or {}).get("options", [])
-            }
-    return options
+        if f["id"] not in FIELD_IDS.values():
+            continue
+        is_dropdown = f.get("type") == "drop_down"
+        out[f["id"]] = {
+            (o.get("label") or o.get("name", "")).lower().strip():
+                (o.get("orderindex") if is_dropdown else o["id"])
+            for o in (f.get("type_config") or {}).get("options", [])
+        }
+    return out
 
 
 def date_ms(iso_date):
@@ -131,7 +140,7 @@ def build_fields(video, options):
     out = [
         {"id": FIELD_IDS["youtube_url"], "value": video["url"]},
         {"id": FIELD_IDS["official_video_id"], "value": video["id"]},
-        {"id": FIELD_IDS["source"], "value": SOURCE_OFFICIAL},
+        {"id": FIELD_IDS["source"], "value": options.get(FIELD_IDS["source"], {}).get("official", 0)},
     ]
     # Curation Status is deliberately never written: it is the one field that
     # records human progress and must not be reset by a data refresh.
@@ -141,10 +150,9 @@ def build_fields(video, options):
         out.append({"id": FIELD_IDS["view_count"], "value": video["view_count"]})
     if video.get("duration_seconds"):
         out.append({"id": FIELD_IDS["duration_min"], "value": max(1, round(video["duration_seconds"] / 60))})
-    lang_opts = options.get(FIELD_IDS["language"], {})
-    lang_id = lang_opts.get((video.get("language") or "").lower())
-    if lang_id:
-        out.append({"id": FIELD_IDS["language"], "value": lang_id})
+    lang_val = options.get(FIELD_IDS["language"], {}).get((video.get("language") or "").lower())
+    if lang_val is not None:
+        out.append({"id": FIELD_IDS["language"], "value": lang_val})
 
     cat_opts = options.get(FIELD_IDS["categories"], {})
     cat_ids = [cat_opts[c.lower()] for c in video.get("categories", []) if c.lower() in cat_opts]
