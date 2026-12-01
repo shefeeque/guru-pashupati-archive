@@ -17,6 +17,10 @@ downloads/
 eggs/
 .eggs/
 lib/
+
+# ...but the Astro site keeps its shared helpers in src/lib
+!site/src/lib/
+!site/src/lib/**
 lib64/
 parts/
 sdist/
