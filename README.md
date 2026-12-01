@@ -54,6 +54,21 @@ GitHub Actions builds `site/` and publishes to GitHub Pages on every push to `ma
 (`.github/workflows/deploy.yml`). Vercel also works: root directory `site`, framework
 Astro, build `npm run build`, output `dist`.
 
+### First-time publish
+
+The repo is committed locally but has no remote yet. One-time setup:
+
+```bash
+gh auth login                      # or: export GH_TOKEN=<personal access token with repo+workflow>
+gh repo create guru-pashupati-archive --public --source=. --remote=origin --push
+# then: Settings -> Pages -> Source: GitHub Actions (or)
+gh api -X POST repos/:owner/guru-pashupati-archive/pages -f build_type=workflow
+```
+
+The workflow sets `PAGES_BASE=/guru-pashupati-archive/` so asset URLs resolve under the
+project subpath; the site itself uses relative data/asset URLs, so it also works at a
+domain root (Vercel, custom domain) without changes.
+
 ## Legacy
 
 - `scripts/enrich_data.py` — superseded by `build_dataset.py` (kept as a shim).
