@@ -233,6 +233,11 @@ def main():
     task_map = load_map()
     print(f"{len(videos)} videos | {len(existing)} tasks already in ClickUp")
 
+    # ClickUp plans cap "custom field usages" per workspace. Once the cap is hit,
+    # PUT /task accepts custom_fields and returns 200 while writing nothing, so verify
+    # the first real write by reading it back and stop if the fields did not land.
+    verified = False
+
     created = updated = failed = 0
     for n, video in enumerate(videos, 1):
         vid = video["id"]
@@ -257,6 +262,21 @@ def main():
                 task_id = res.get("id")
                 created += 1
             task_map[vid] = task_id
+
+            if not verified and n == 1:
+                check = api("GET", f"/task/{task_id}")
+                landed = [
+                    cf for cf in check.get("custom_fields", [])
+                    if cf.get("id") == FIELD_IDS["view_count"] and cf.get("value") not in (None, "", 0)
+                ]
+                if not landed:
+                    raise SystemExit(
+                        "Custom fields are NOT being written (ClickUp returned success but the "
+                        "task has no values).\nThis is usually 'Custom field usages exceeded for "
+                        "your plan' (ECODE FIELD_033).\nUpgrade the workspace, or treat the local "
+                        "dataset + site as source of truth and re-run this sync when the quota resets."
+                    )
+                verified = True
         except Exception as e:
             failed += 1
             print(f"  FAIL {vid}: {e}")

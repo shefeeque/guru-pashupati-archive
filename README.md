@@ -74,6 +74,16 @@ domain root (Vercel, custom domain) without changes.
 - `scripts/enrich_data.py` — superseded by `build_dataset.py` (kept as a shim).
 - `scripts/setup_clickup.py`, `scripts/sync_to_clickup.py`, `data/clickup_task_map.json`
   — optional ClickUp mirror of the archive; not part of the site path.
+
+  **ClickUp mirror status:** all 215 videos exist as tasks (230 total, including 14 for
+  videos since removed from the channel), matched by the `Official Video ID` field and
+  stored in `clickup_task_map.json`. Custom-field values are only populated on ~68 of them:
+  the workspace has hit ClickUp's "custom field usages" plan limit, after which the API
+  accepts writes and returns 200 while discarding them (ECODE `FIELD_033`). The sync script
+  now detects that by reading back the first task and aborts with an explanation instead of
+  reporting a fake success. Re-run it (idempotent) after upgrading the plan or when the
+  quota resets. Titles, descriptions, URLs and video IDs are written everywhere.
+
 - `data/videos.tsv`, `data/videos.json`, `data/video_archive.md` — earlier exports,
   kept for reference. `videos.tsv` has an extra channel column that the old parser
   mis-read; do not reuse it.
