@@ -122,7 +122,7 @@ import Layout from '../layouts/Layout.astro';
 
     async function init() {
       try {
-        const res = await fetch('/data/videos_enriched.json');
+        const res = await fetch('data/videos_enriched.json'); // relative: works at any base path (GitHub Pages project URL)
         const raw = await res.json();
         allVideos = (raw.videos || raw)
           .filter((v: any) => (v.availability || 'public') === 'public')

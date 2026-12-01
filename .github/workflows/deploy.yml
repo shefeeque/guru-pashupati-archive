@@ -32,6 +32,8 @@ jobs:
 
       - name: Build site (syncs data, then astro build)
         working-directory: site
+        env:
+          PAGES_BASE: /guru-pashupati-archive/
         run: npm run build
 
       - uses: actions/configure-pages@v5
