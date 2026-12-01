@@ -101,13 +101,13 @@ CATEGORY_KEYWORDS = {
     ],
 }
 
-BOILERPLATE_PATTERNS = [
-    r"https?://\S+",
-    r"join the dharm upadesh[^\n]*",
-    r"apply for the[^\n]*",
-    r"subscribe[^\n]*",
-    r"follow us[^\n]*",
-]
+# Lines that are pure promotion/hashtags add nothing to a description excerpt.
+BOILERPLATE_LINE = re.compile(
+    r"(https?://|instagram|facebook|twitter|telegram|whatsapp|sign\s?up|learn more|"
+    r"subscribe|follow us|follow me|join us|#\w+)",
+    re.IGNORECASE,
+)
+HASHTAG_ONLY = re.compile(r"^[\s#\w]*#\w+[\s#\w]*$")
 
 TITLE_SUFFIXES = [
     r"\s*[|\-–]\s*Guru Pashupati\s*(Ji)?\s*(Explains|Speaks|Reveals)?[^|]*$",
@@ -134,11 +134,17 @@ def clean_title(title: str) -> str:
 
 
 def clean_description(desc: str, limit: int = 420) -> str:
-    text = desc or ""
-    for pat in BOILERPLATE_PATTERNS:
-        text = re.sub(pat, " ", text, flags=re.IGNORECASE)
-    text = re.sub(r"\n{2,}", "\n", text)
-    text = re.sub(r"\s+", " ", text).strip()
+    """Keep the actual teaching text, drop promo lines, links and hashtag rows."""
+    kept = []
+    for line in (desc or "").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        if BOILERPLATE_LINE.search(line) or HASHTAG_ONLY.match(line):
+            continue
+        kept.append(line)
+    text = " ".join(kept)
+    text = re.sub(r"\s{2,}", " ", text).strip()
     return text[:limit].strip()
 
 
