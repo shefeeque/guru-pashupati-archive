@@ -50,24 +50,39 @@ those need manual review, not more keywords.
 
 ## Deploy
 
-GitHub Actions builds `site/` and publishes to GitHub Pages on every push to `main`
-(`.github/workflows/deploy.yml`). Vercel also works: root directory `site`, framework
-Astro, build `npm run build`, output `dist`.
+**Live: https://guru-pashupati-archive.pages.dev** (Cloudflare Pages, direct upload).
 
-### First-time publish
+Two deploy paths, pick one:
 
-The repo is committed locally but has no remote yet. One-time setup:
+**Cloudflare (current).** The Pages project `guru-pashupati-archive` was created from this
+machine with `wrangler login` (OAuth, account `c8707b9c81b3c0c2f0ca331de76f8c6f`).
+Manual redeploy after a data refresh:
 
 ```bash
-gh auth login                      # or: export GH_TOKEN=<personal access token with repo+workflow>
-gh repo create guru-pashupati-archive --public --source=. --remote=origin --push
-# then: Settings -> Pages -> Source: GitHub Actions (or)
-gh api -X POST repos/:owner/guru-pashupati-archive/pages -f build_type=workflow
+cd site && npm run deploy      # builds, then uploads dist/ to Pages
 ```
 
-The workflow sets `PAGES_BASE=/guru-pashupati-archive/` so asset URLs resolve under the
-project subpath; the site itself uses relative data/asset URLs, so it also works at a
-domain root (Vercel, custom domain) without changes.
+Automatic deploys on push need two repo secrets (the workflow skips itself until both
+exist, so pushes don't fail in the meantime):
+
+```bash
+gh secret set CLOUDFLARE_ACCOUNT_ID --body c8707b9c81b3c0c2f0ca331de76f8c6f
+gh secret set CLOUDFLARE_API_TOKEN   # paste a token with "Cloudflare Pages: Edit"
+```
+
+Create the token at dash.cloudflare.com → My Profile → API Tokens → Create Token →
+template "Edit Cloudflare Workers", then restrict it to Pages:Edit. **A Direct Upload
+project cannot be converted to Git-connected** ("You cannot update the `source` object in
+a Direct Uploads project"), so auto-deploy goes through Actions, not Pages' own Git
+integration. To use Cloudflare's native Git builds instead, delete the project, create a
+new one via Workers & Pages → Create → Pages → Connect to Git, and install the Cloudflare
+GitHub App on the repo (root `site`, build `npm run build`, output `site/dist`).
+
+**GitHub Pages (fallback).** `.github/workflows/deploy.yml` builds and publishes
+`site/dist` to GitHub Pages on every push to `main`, with `PAGES_BASE=/guru-pashupati-archive/`
+so asset URLs resolve under the project subpath. Delete that workflow if Cloudflare is the
+only target. The site uses relative data/asset URLs, so it works at a domain root or a
+subpath without code changes.
 
 ## Legacy
 
