@@ -1,0 +1,70 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { countUsers, getDB, getUserByEmail } from '../lib/db';
+import { SESSION_COOKIE, audit, createSession, hashPassword, newId, passwordProblem } from '../lib/auth';
+import type { APIRoute } from 'astro';
+
+const db = getDB(Astro);
+const usersExist = (await countUsers(db)) > 0;
+if (usersExist) return Astro.redirect('/login', 302);
+
+const errorCode = Astro.url.searchParams.get('error');
+const ERRORS: Record<string, string> = {
+  email: 'That email looks invalid.',
+  exists: 'An account with that email already exists.',
+  weak: 'Password must be at least 12 characters and mix letters with numbers or symbols.',
+  mismatch: 'The two passwords do not match.',
+  name: 'Add your name.',
+  locked: 'Setup is already complete. Sign in instead.',
+};
+
+---
+
+<Layout title="Set up the hub — Guru Pashupati Research Hub" description="Create the owner account.">
+  <div class="min-h-screen flex items-center justify-center px-6 py-16">
+    <div class="w-full max-w-md">
+      <div class="flex items-center gap-3 mb-8">
+        <span class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-zinc-950 text-xl">☯</span>
+        <div class="leading-tight">
+          <div class="title-font text-lg tracking-tight">Guru Pashupati</div>
+          <div class="text-[11px] text-zinc-500">Research Hub · first run</div>
+        </div>
+      </div>
+
+      <h1 class="title-font text-2xl tracking-tight mb-1">Create the owner account</h1>
+      <p class="text-xs text-zinc-500 mb-6">
+        This is a one-time step: it only works while the hub has no users. After this, everyone else
+        joins through an invite from the owner.
+      </p>
+
+      {errorCode && ERRORS[errorCode] && (
+        <div class="mb-4 rounded-lg border border-red-900/60 bg-red-950/40 px-3 py-2 text-xs text-red-300">
+          {ERRORS[errorCode]}
+        </div>
+      )}
+
+      <form method="POST" action="/api/auth/setup" class="space-y-3">
+        <label class="block">
+          <span class="text-[11px] font-mono tracking-wider text-zinc-500">NAME</span>
+          <input name="name" required class="mt-1 w-full bg-zinc-900 border border-zinc-800 focus:border-zinc-600 rounded-lg px-3 py-2 text-sm outline-none" />
+        </label>
+        <label class="block">
+          <span class="text-[11px] font-mono tracking-wider text-zinc-500">EMAIL</span>
+          <input name="email" type="email" required autocomplete="username" class="mt-1 w-full bg-zinc-900 border border-zinc-800 focus:border-zinc-600 rounded-lg px-3 py-2 text-sm outline-none" />
+        </label>
+        <label class="block">
+          <span class="text-[11px] font-mono tracking-wider text-zinc-500">PASSWORD</span>
+          <input name="password" type="password" required autocomplete="new-password" minlength="12" class="mt-1 w-full bg-zinc-900 border border-zinc-800 focus:border-zinc-600 rounded-lg px-3 py-2 text-sm outline-none" />
+          <span class="text-[10px] text-zinc-600">At least 12 characters, letters plus numbers or symbols.</span>
+        </label>
+        <label class="block">
+          <span class="text-[11px] font-mono tracking-wider text-zinc-500">CONFIRM PASSWORD</span>
+          <input name="confirm" type="password" required autocomplete="new-password" minlength="12" class="mt-1 w-full bg-zinc-900 border border-zinc-800 focus:border-zinc-600 rounded-lg px-3 py-2 text-sm outline-none" />
+        </label>
+        <button class="w-full mt-2 px-3 py-2 rounded-lg bg-white text-zinc-950 text-sm font-medium hover:bg-zinc-200">
+          Create owner and sign in
+        </button>
+      </form>
+    </div>
+  </div>
+</Layout>

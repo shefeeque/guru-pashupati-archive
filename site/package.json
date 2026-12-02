@@ -6,15 +6,18 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "node ../scripts/copy-data-to-site.js && astro build",
+    "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
     "sync-data": "node ../scripts/copy-data-to-site.js",
-    "deploy": "npm run build && cd .. && npx --yes wrangler pages deploy site/dist --project-name guru-pashupati-archive --branch main --commit-dirty=true"
+    "deploy": "npm run build && npx --yes wrangler pages deploy --commit-dirty=true",
+    "db:migrate:local": "npx wrangler d1 execute guru-pashupati-hub --local --file=../migrations/0001_init.sql",
+    "db:migrate:remote": "npx wrangler d1 execute guru-pashupati-hub --remote --file=../migrations/0001_init.sql"
   },
   "dependencies": {
-    "astro": "^4.5.0",
-    "@astrojs/tailwind": "^5.1.0",
+    "@astrojs/cloudflare": "^12.6.13",
+    "@astrojs/tailwind": "^6.0.2",
+    "astro": "^5.18.2",
     "tailwindcss": "^3.4.0"
   }
 }

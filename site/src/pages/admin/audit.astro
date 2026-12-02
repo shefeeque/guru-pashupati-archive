@@ -1,0 +1,68 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import { getDB } from '../../lib/db';
+import { can } from '../../lib/rbac';
+
+const viewer = Astro.locals.user!;
+if (!can(viewer.role, 'view:audit')) return new Response('Forbidden', { status: 403 });
+
+const db = getDB(Astro);
+const res = await db
+  .prepare(
+    `SELECT a.id, a.action, a.target, a.meta, a.created_at, u.email AS actor_email
+       FROM audit_log a LEFT JOIN users u ON u.id = a.actor_id
+      ORDER BY a.created_at DESC LIMIT 200`,
+  )
+  .all();
+const entries = res.results ?? [];
+---
+
+<Layout title="Audit log — Guru Pashupati Research Hub" description="Access and curation audit trail.">
+  <SiteHeader />
+  <main class="max-w-5xl mx-auto px-6 py-10">
+    <div class="flex items-baseline justify-between gap-4">
+      <h1 class="title-font text-2xl tracking-tight">Audit log</h1>
+      <span class="text-[11px] font-mono text-zinc-500">last {entries.length} events</span>
+    </div>
+    <p class="text-xs text-zinc-500 mt-1 mb-6">
+      Logins, failed logins, role changes, invites, notes and deletions. Append-only.
+    </p>
+
+    <div class="rounded-2xl border border-zinc-800 overflow-hidden">
+      <table class="w-full text-xs">
+        <thead class="bg-zinc-900/60 text-zinc-500">
+          <tr>
+            <th class="text-left font-normal px-4 py-2">When</th>
+            <th class="text-left font-normal px-2 py-2">Actor</th>
+            <th class="text-left font-normal px-2 py-2">Action</th>
+            <th class="text-left font-normal px-2 py-2">Target</th>
+            <th class="text-left font-normal px-4 py-2">Meta</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-zinc-800 font-mono text-[11px]">
+          {entries.map((e: any) => (
+            <tr>
+              <td class="px-4 py-2 text-zinc-500 whitespace-nowrap">
+                {new Date(e.created_at).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'medium' })}
+              </td>
+              <td class="px-2 py-2 text-zinc-300">{e.actor_email || '—'}</td>
+              <td class="px-2 py-2">
+                <span class:list={[
+                  'px-1.5 py-0.5 rounded',
+                  e.action.startsWith('login.failed') || e.action.startsWith('password.change_failed')
+                    ? 'bg-red-950/60 text-red-300'
+                    : e.action.startsWith('login')
+                      ? 'bg-emerald-950/40 text-emerald-300'
+                      : 'bg-zinc-900 text-zinc-300',
+                ]}>{e.action}</span>
+              </td>
+              <td class="px-2 py-2 text-zinc-400 truncate max-w-[16rem]">{e.target || '—'}</td>
+              <td class="px-4 py-2 text-zinc-600 truncate max-w-[16rem]">{e.meta || ''}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </main>
+</Layout>

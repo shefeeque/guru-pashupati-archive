@@ -1,0 +1,11 @@
+name = "guru-pashupati-archive"
+compatibility_date = "2025-01-15"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "dist"
+
+# Local dev + `wrangler pages dev` binding. Production binding is configured on the
+# Pages project itself (see README) because deploys run from the repo root.
+[[d1_databases]]
+binding = "DB"
+database_name = "guru-pashupati-hub"
+database_id = "3b8a9c82-4eb3-43c3-8e48-546c6cbbd25e"

@@ -1,23 +1,35 @@
-# Guru Pashupati Resources Archive
+# Guru Pashupati Research Hub
 
-Categorized, searchable archive of every public video from the official Guru Pashupati
-YouTube channel (@gurupashupati, ~313K subscribers) — 215 videos with upload dates, view
-counts, durations, playlists and theme tags.
+Private, authenticated research workspace built on the complete Guru Pashupati YouTube archive
+(@gurupashupati) — 215 talks with metadata, cleaned transcripts (208 of them, 422k words),
+playlists and theme tags, plus per-user notes, bookmarks and curation.
 
-- **Site**: `site/` — Astro + Tailwind static site (grid/table views, filters, thumbnails)
-- **Data**: `data/videos_enriched.json` — the single file the site reads
-- **Scripts**: `scripts/` — ingest → fetch metadata → build dataset
-- **Hosting**: GitHub Pages (static), build via GitHub Actions
+- **App**: `site/` — Astro SSR on Cloudflare Pages (worker) + Tailwind
+- **Data**: `data/` — dataset, transcripts, caches (imported at build time, never served as files)
+- **Auth**: in-app accounts (email + password), four roles, D1-backed sessions
+- **Database**: Cloudflare D1 `guru-pashupati-hub` (users, sessions, invites, notes, bookmarks, audit)
+- **Scripts**: `scripts/` — ingest → metadata → transcripts → dataset
 
-Everything here is metadata + links. No videos, no transcripts.
+Nothing is public: middleware gates every route, the dataset is served only through an
+authenticated API, and no page or JSON asset is reachable without a session.
 
 ## Quick start
 
 ```bash
 cd site
 npm install
-npm run dev      # http://localhost:4321
-npm run build    # syncs data, builds to site/dist
+npm run db:migrate:local     # create the local D1 schema
+npm run dev                  # http://localhost:4321 -> redirects to /setup on first run
+```
+
+First visit to `/setup` creates the owner account (only works while the database has no
+users). After that, everyone joins through an invite link from `/admin/users`.
+
+Build and deploy (needs `wrangler login`):
+
+```bash
+cd site
+npm run deploy               # astro build + wrangler pages deploy (bindings from wrangler.toml)
 ```
 
 ## Data pipeline
@@ -40,7 +52,8 @@ PO token for those tracks. `fetch_transcripts.py` is resumable and classifies ea
 that was throttled. Note that requesting a *translated* track (e.g. `en` on a Hindi talk) is
 what triggers 429 — always request the original track first.
 
-Then `cd site && npm run build` (its `build` script copies the data in first).
+Then `cd site && npm run build` — the dataset and transcripts are imported at build time
+and bundled into the worker; nothing is copied into `public/`.
 
 Caches mean a rebuild only fetches what is new. `metadata_cache/` is committed so the
 dataset can be rebuilt offline; `playlist_cache/` stores playlist membership.
@@ -71,55 +84,100 @@ those need manual review, not more keywords.
 | `data/videos_enriched.json` | the merged dataset (215 records) | archive grid, category pages, detail pages, sitemap |
 | `docs/taxonomy.md` | category keyword lists and rationale | category pages (`/c/<slug>/`) |
 | `data/clickup_task_map.json` | video id → ClickUp task id | not displayed (internal curation mirror) |
-| `site/dist/` | built site: 215 detail pages + 11 category pages + collections | deployed to Cloudflare Pages |
+| `site/dist/` | SSR worker bundle (dataset + transcripts inlined) | deployed to Cloudflare Pages |
 
-## Pages
+## Routes
 
-| Route | Purpose |
-|---|---|
-| `/` | filterable archive grid (search, categories, playlists, language, transcript-only filter) |
-| `/v/<videoId>/` | one page per talk: embed link, full metadata, description, tags, transcript with timestamps, related talks, JSON-LD |
-| `/c/<category-slug>/` | server-rendered list for each theme, crawlable |
-| `/playlists/` | official playlists with counts/views plus all theme buckets |
-| `/sitemap.xml` | generated at build: home, collections, 11 categories, 215 talks |
+Everything below requires a session except `/login`, `/setup`, `/invite/<token>` and static
+assets.
+
+| Route | Purpose | Who |
+|---|---|---|
+| `/` | filterable archive grid (search, categories, playlists, language, transcript-only) | any member |
+| `/v/<videoId>/` | a talk: metadata, description, tags, transcript with timestamps, **research notes**, bookmark, related | any member |
+| `/c/<category-slug>/` | talks in one theme | any member |
+| `/playlists/` | official playlists + theme buckets | any member |
+| `/notes` | all your notes across talks | any member |
+| `/account` | profile, change password, revoke other sessions | any member |
+| `/admin/users` | accounts, roles, invites, disable/enable | owner |
+| `/admin/audit` | append-only audit trail | editor, owner |
+| `/api/videos` | authenticated catalogue JSON for the grid | any member |
+| `/api/notes`, `/api/bookmarks`, `/api/account` | per-user writes | any member |
+| `/api/admin/users`, `/api/invite/<token>` | access management | owner / invite holder |
 
 Deep links on the grid: `/?cat=Karma%20%26%20Mahapaap&pl=Heal%20Your%20Karmas&q=mantra&lang=Hindi&sort=views`.
 
-## Deploy
+## Authentication and roles
 
-**Live: https://guru-pashupati-archive.pages.dev** (Cloudflare Pages, direct upload).
+| Role | Can do |
+|---|---|
+| **owner** | everything: users, invites, roles, settings, all curation |
+| **editor** | taxonomy, all shared curation, audit log |
+| **contributor** | shared collections, video tags, own notes |
+| **viewer** | read the archive, own notes and bookmarks |
 
-Two deploy paths, pick one:
+Permissions live in `site/src/lib/rbac.ts` as a matrix (`can(role, permission)`), and are
+checked server-side in `/admin/*` pages and every `/api/*` write. UI hiding is cosmetic only.
 
-**Cloudflare (current).** The Pages project `guru-pashupati-archive` was created from this
-machine with `wrangler login` (OAuth, account `c8707b9c81b3c0c2f0ca331de76f8c6f`).
-Manual redeploy after a data refresh:
+- **Sign-up is closed.** Accounts are created by an invite link the owner generates at
+  `/admin/users` (72-hour expiry, single use, also serves as a password reset for an
+  existing email). No email is sent — the owner copies the link.
+- **First run**: `/setup` creates the owner account and only works while `users` is empty.
+- **Passwords**: PBKDF2-HMAC-SHA256, 100k iterations, 16-byte random salt, stored as
+  `pbkdf2$<iter>$<salt>$<hash>`. 12-character minimum with a letters + number/symbol rule.
+  Iterations are capped by the Workers CPU budget; raise them only after checking latency.
+- **Sessions**: 32-byte random token, stored only as a SHA-256 hash, HttpOnly + SameSite=Lax
+  + Secure cookie, 30-day expiry, pruned on login. Changing a password kills all other
+  sessions; disabling a user kills theirs immediately.
+- **Rate limiting**: 8 failed logins per 10 minutes per IP+email (`login_attempts`).
+- **CSRF**: SameSite cookie plus an origin check on every non-GET request.
+- **Headers**: CSP, `X-Frame-Options: DENY`, HSTS, `nosniff`, Referrer-Policy, Permissions-Policy.
+- **Audit**: logins (success, failure, rate-limited, disabled), invite create/revoke, role
+  changes, enable/disable, password change/reset, note and bookmark writes.
+
+Nothing is served without a session: middleware redirects pages to `/login?next=…` and
+answers API calls with 401. The dataset is not a static file — the grid reads it from
+`/api/videos`.
+
+## Database
+
+Cloudflare D1 `guru-pashupati-hub` (id `3b8a9c82-4eb3-43c3-8e48-546c6cbbd25e`), schema in
+`migrations/0001_init.sql`.
 
 ```bash
-cd site && npm run deploy      # builds, then uploads dist/ to Pages
+cd site
+npm run db:migrate:local     # local miniflare database
+npm run db:migrate:remote     # production
 ```
 
-Automatic deploys on push need two repo secrets (the workflow skips itself until both
-exist, so pushes don't fail in the meantime):
+Tables: `users`, `sessions`, `invites`, `notes`, `bookmarks`, `video_tags`, `audit_log`,
+`login_attempts`. The binding is declared in `site/wrangler.toml` and applied to the Pages
+project on every `wrangler pages deploy` (that is why the deploy script runs from `site/`).
+
+## Deploy
+
+**Live: https://guru-pashupati-archive.pages.dev** — Cloudflare Pages, direct upload, SSR
+worker plus D1 binding.
+
+```bash
+cd site && npm run deploy      # astro build, then wrangler pages deploy with wrangler.toml
+```
+
+`site/wrangler.toml` sets `pages_build_output_dir = "dist"`, `compatibility_flags =
+["nodejs_compat"]` and the `DB` D1 binding, so bindings travel with the deploy. The project
+was created by direct upload and cannot be switched to Cloudflare's Git integration.
+
+Automatic deploys (`.github/workflows/deploy.yml`) run on push to `main` and skip
+themselves unless `CLOUDFLARE_API_TOKEN` (Pages:Edit) and `CLOUDFLARE_ACCOUNT_ID` secrets
+exist:
 
 ```bash
 gh secret set CLOUDFLARE_ACCOUNT_ID --body c8707b9c81b3c0c2f0ca331de76f8c6f
 gh secret set CLOUDFLARE_API_TOKEN   # paste a token with "Cloudflare Pages: Edit"
 ```
 
-Create the token at dash.cloudflare.com → My Profile → API Tokens → Create Token →
-template "Edit Cloudflare Workers", then restrict it to Pages:Edit. **A Direct Upload
-project cannot be converted to Git-connected** ("You cannot update the `source` object in
-a Direct Uploads project"), so auto-deploy goes through Actions, not Pages' own Git
-integration. To use Cloudflare's native Git builds instead, delete the project, create a
-new one via Workers & Pages → Create → Pages → Connect to Git, and install the Cloudflare
-GitHub App on the repo (root `site`, build `npm run build`, output `site/dist`).
-
-**GitHub Pages (fallback).** `.github/workflows/deploy.yml` builds and publishes
-`site/dist` to GitHub Pages on every push to `main`, with `PAGES_BASE=/guru-pashupati-archive/`
-so asset URLs resolve under the project subpath. Delete that workflow if Cloudflare is the
-only target. The site uses relative data/asset URLs, so it works at a domain root or a
-subpath without code changes.
+GitHub Pages is not used. The old static site was deleted (its URL 404s) because it
+published the archive without authentication.
 
 ## Legacy
 

@@ -1,0 +1,181 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import { countStats, getDB, getUserByEmail, listUsers } from '../../lib/db';
+import { ROLES, ROLE_BLURB, ROLE_LABEL, can, isRole } from '../../lib/rbac';
+import { audit, newId, randomToken, sha256Hex } from '../../lib/auth';
+import type { APIRoute } from 'astro';
+
+const viewer = Astro.locals.user!;
+if (!can(viewer.role, 'manage:users')) {
+  return new Response('Forbidden', { status: 403 });
+}
+
+const db = getDB(Astro);
+
+const users = await listUsers(db);
+const stats = await countStats(db);
+const invitesRes = await db
+  .prepare(
+    `SELECT i.id, i.email, i.role, i.created_at, i.expires_at, u.email AS created_by_email
+       FROM invites i LEFT JOIN users u ON u.id = i.created_by
+      WHERE i.used_at IS NULL AND i.expires_at > ?
+      ORDER BY i.created_at DESC`,
+  )
+  .bind(new Date().toISOString())
+  .all();
+const invites = invitesRes.results ?? [];
+
+const newToken = Astro.url.searchParams.get('new');
+const newFor = Astro.url.searchParams.get('for');
+const error = Astro.url.searchParams.get('error');
+const ok = Astro.url.searchParams.get('ok');
+
+const ERRORS: Record<string, string> = {
+  input: 'Check the email address and role.',
+  self: 'You cannot change your own role or disable your own account.',
+  forbidden: 'Only the owner can grant the owner role.',
+};
+const OKS: Record<string, string> = {
+  role: 'Role updated.',
+  active: 'Account status updated.',
+  revoked: 'Invite revoked.',
+};
+---
+
+<Layout title="Users — Guru Pashupati Research Hub" description="Manage access.">
+  <SiteHeader />
+  <main class="max-w-5xl mx-auto px-6 py-10">
+    <h1 class="title-font text-2xl tracking-tight mb-1">Users & access</h1>
+    <p class="text-xs text-zinc-500 mb-6">
+      {stats.users} accounts · {stats.sessions} active sessions · {stats.notes} notes · {stats.bookmarks} bookmarks
+    </p>
+
+    {error && ERRORS[error] && (
+      <div class="mb-4 rounded-lg border border-red-900/60 bg-red-950/40 px-3 py-2 text-xs text-red-300">{ERRORS[error]}</div>
+    )}
+    {ok && OKS[ok] && (
+      <div class="mb-4 rounded-lg border border-emerald-900/60 bg-emerald-950/30 px-3 py-2 text-xs text-emerald-300">{OKS[ok]}</div>
+    )}
+
+    {newToken && (
+      <div class="mb-6 rounded-2xl border border-emerald-800/60 bg-emerald-950/20 p-4">
+        <div class="text-[11px] font-mono tracking-[2px] text-emerald-400 mb-2">INVITE LINK — SHOWN ONCE</div>
+        <p class="text-xs text-emerald-200/80 mb-2">Send this to {newFor}. Valid for 72 hours.</p>
+        <input
+          readonly
+          value={`${Astro.url.origin}/invite/${newToken}`}
+          class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs font-mono"
+          onclick="this.select()"
+        />
+      </div>
+    )}
+
+    <section class="rounded-2xl border border-zinc-800 overflow-hidden mb-8">
+      <table class="w-full text-xs">
+        <thead class="bg-zinc-900/60 text-zinc-500">
+          <tr>
+            <th class="text-left font-normal px-4 py-2">User</th>
+            <th class="text-left font-normal px-2 py-2">Role</th>
+            <th class="text-right font-normal px-2 py-2">Notes</th>
+            <th class="text-right font-normal px-2 py-2">Marks</th>
+            <th class="text-left font-normal px-2 py-2">Last login</th>
+            <th class="text-right font-normal px-4 py-2">Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-zinc-800">
+          {users.map((u: any) => (
+            <tr class={u.is_active ? '' : 'opacity-50'}>
+              <td class="px-4 py-3">
+                <div class="text-zinc-200">{u.name || '—'}</div>
+                <div class="text-[10px] font-mono text-zinc-500">{u.email}</div>
+              </td>
+              <td class="px-2 py-3">
+                {u.id === viewer.id ? (
+                  <span class="text-emerald-400">{ROLE_LABEL[u.role as keyof typeof ROLE_LABEL]}</span>
+                ) : (
+                  <form method="POST" action="/api/admin/users" class="flex items-center gap-1">
+                    <input type="hidden" name="intent" value="set_role" />
+                    <input type="hidden" name="user_id" value={u.id} />
+                    <select name="role" class="bg-zinc-900 border border-zinc-800 rounded px-1.5 py-1 text-[11px]">
+                      {ROLES.filter((r) => r !== 'owner' || viewer.role === 'owner').map((r) => (
+                        <option value={r} selected={r === u.role}>{ROLE_LABEL[r]}</option>
+                      ))}
+                    </select>
+                    <button class="px-1.5 py-1 rounded border border-zinc-800 hover:bg-zinc-800 text-[10px]">save</button>
+                  </form>
+                )}
+              </td>
+              <td class="px-2 py-3 text-right font-mono text-zinc-400">{u.notes}</td>
+              <td class="px-2 py-3 text-right font-mono text-zinc-400">{u.bookmarks}</td>
+              <td class="px-2 py-3 text-zinc-500 font-mono text-[10px]">
+                {u.last_login_at ? new Date(u.last_login_at).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) : 'never'}
+              </td>
+              <td class="px-4 py-3 text-right">
+                {u.id === viewer.id ? (
+                  <span class="text-[10px] font-mono text-zinc-500">you</span>
+                ) : (
+                  <form method="POST" action="/api/admin/users" class="inline">
+                    <input type="hidden" name="intent" value="toggle_active" />
+                    <input type="hidden" name="user_id" value={u.id} />
+                    <button class="text-[10px] font-mono px-2 py-1 rounded border border-zinc-800 hover:bg-zinc-800">
+                      {u.is_active ? 'disable' : 'enable'}
+                    </button>
+                  </form>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <section class="rounded-2xl border border-zinc-800 p-5">
+        <h2 class="text-[11px] font-mono tracking-[2px] text-zinc-500 mb-3">INVITE SOMEONE</h2>
+        <form method="POST" action="/api/admin/users" class="space-y-2">
+          <input type="hidden" name="intent" value="invite" />
+          <input name="email" type="email" required placeholder="their@email.com"
+            class="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-xs outline-none focus:border-zinc-600" />
+          <select name="role" class="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-xs">
+            {ROLES.map((r) => <option value={r} selected={r === 'viewer'}>{ROLE_LABEL[r]} — {ROLE_BLURB[r]}</option>)}
+          </select>
+          <button class="w-full px-3 py-2 rounded-lg bg-white text-zinc-950 text-xs font-medium hover:bg-zinc-200">
+            Create invite link
+          </button>
+        </form>
+        <p class="mt-3 text-[10px] text-zinc-600 leading-relaxed">
+          No email is sent. Copy the link and share it yourself; it expires in 72 hours, works once,
+          and also works as a password reset for an existing account.
+        </p>
+      </section>
+
+      <section class="rounded-2xl border border-zinc-800 p-5">
+        <h2 class="text-[11px] font-mono tracking-[2px] text-zinc-500 mb-3">PENDING INVITES</h2>
+        {invites.length === 0 && <p class="text-xs text-zinc-500">None.</p>}
+        <ul class="space-y-2">
+          {invites.map((i: any) => (
+            <li class="flex items-center justify-between gap-3 text-xs">
+              <div class="min-w-0">
+                <div class="truncate text-zinc-300">{i.email}</div>
+                <div class="text-[10px] font-mono text-zinc-600">
+                  {ROLE_LABEL[i.role as keyof typeof ROLE_LABEL]} · expires {new Date(i.expires_at).toLocaleDateString('en-GB')}
+                </div>
+              </div>
+              <form method="POST" action="/api/admin/users">
+                <input type="hidden" name="intent" value="revoke_invite" />
+                <input type="hidden" name="invite_id" value={i.id} />
+                <button class="text-[10px] font-mono px-2 py-1 rounded border border-zinc-800 hover:bg-zinc-800">revoke</button>
+              </form>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+
+    <p class="mt-8 text-[10px] text-zinc-600">
+      Role changes take effect on the user's next request; disabling an account kills its sessions
+      immediately. Every change lands in the <a href="/admin/audit" class="text-zinc-400 hover:underline">audit log</a>.
+    </p>
+  </main>
+</Layout>

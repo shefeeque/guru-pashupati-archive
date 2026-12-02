@@ -50,6 +50,9 @@ tmp/
 temp/
 *.tmp
 
+# Legacy static site directory (root-owned node_modules; delete with sudo when convenient)
+site_old/
+
 # Node / site build
 node_modules/
 .astro-cache/

@@ -1,18 +1,23 @@
 import { defineConfig } from 'astro/config';
 import tailwind from '@astrojs/tailwind';
+import cloudflare from '@astrojs/cloudflare';
 import { fileURLToPath } from 'url';
 
-// https://astro.build/config
+// Authenticated research hub: every page is server-rendered so middleware can gate
+// it. Tailwind stays for the existing markup.
 export default defineConfig({
-  site: 'https://guru-pashupati-archive.pages.dev', // update after deploy
-  // GitHub Pages project sites are served from /<repo>/; the deploy workflow sets
-  // PAGES_BASE so asset URLs get that prefix. Local dev/build default to '/'.
-  base: process.env.PAGES_BASE || '/',
+  site: 'https://guru-pashupati-archive.pages.dev',
+  output: 'server',
+  adapter: cloudflare({
+    imageService: 'compile',
+    platformProxy: { enabled: true },
+  }),
   integrations: [tailwind()],
-  output: 'static',
-  // Keep the build cache out of node_modules (which can end up root-owned after
-  // a sudo npm install) so local builds never fail on permission errors.
   vite: {
+    // Keep the build cache out of node_modules (which can end up root-owned after
+    // a sudo npm install) so local builds never fail on permission errors.
     cacheDir: fileURLToPath(new URL('./.astro-cache', import.meta.url)),
+    // The dataset lives outside site/ (repo root data/); allow Vite to read it.
+    server: { fs: { allow: ['..'] } },
   },
 });

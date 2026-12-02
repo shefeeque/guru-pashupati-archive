@@ -1,0 +1,70 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { getDB } from '../lib/db';
+import { getVideo } from '../lib/content';
+import { audit } from '../lib/auth';
+import type { APIRoute } from 'astro';
+
+const user = Astro.locals.user!;
+const db = getDB(Astro);
+
+const rows = await db
+  .prepare(
+    `SELECT n.id, n.video_id, n.body, n.visibility, n.updated_at
+       FROM notes n WHERE n.user_id = ? ORDER BY n.updated_at DESC`,
+  )
+  .bind(user.id)
+  .all();
+
+const notes = (rows.results ?? []).map((n: any) => ({
+  ...n,
+  video: getVideo(n.video_id),
+}));
+---
+
+<Layout title="My notes — Guru Pashupati Research Hub" description="Your research notes.">
+  <SiteHeader />
+  <main class="max-w-4xl mx-auto px-6 py-10">
+    <div class="flex items-baseline justify-between gap-4 mb-1">
+      <h1 class="title-font text-2xl tracking-tight">My notes</h1>
+      <span class="text-[11px] font-mono text-zinc-500">{notes.length} note{notes.length === 1 ? '' : 's'}</span>
+    </div>
+    <p class="text-xs text-zinc-500 mb-8">Notes are private to you unless you mark them shared.</p>
+
+    {notes.length === 0 && (
+      <div class="rounded-2xl border border-dashed border-zinc-800 p-8 text-sm text-zinc-500">
+        No notes yet. Open any talk and use the <span class="text-zinc-300">Research notes</span> panel to write one.
+      </div>
+    )}
+
+    <div class="space-y-3">
+      {notes.map((n: any) => (
+        <article class="rounded-2xl border border-zinc-800 p-4">
+          <div class="flex items-start gap-4">
+            {n.video && (
+              <a href={`/v/${n.video.id}/#research`} class="shrink-0">
+                <img src={n.video.thumbnail} alt="" loading="lazy" class="w-24 h-14 rounded object-cover" />
+              </a>
+            )}
+            <div class="min-w-0 flex-1">
+              <a href={`/v/${n.video_id}/#research`} class="text-sm text-zinc-200 hover:text-white line-clamp-1">
+                {n.video?.title || n.video_id}
+              </a>
+              <p class="mt-1.5 text-xs text-zinc-400 whitespace-pre-line line-clamp-4">{n.body}</p>
+              <div class="mt-2 flex items-center gap-3 text-[10px] font-mono text-zinc-600">
+                <span>{new Date(n.updated_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                <span class={n.visibility === 'shared' ? 'text-emerald-500' : ''}>{n.visibility}</span>
+                <form method="POST" action="/api/notes" class="inline">
+                  <input type="hidden" name="intent" value="delete_own" />
+                  <input type="hidden" name="id" value={n.id} />
+                  <button class="hover:text-red-400">delete</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </main>
+</Layout>

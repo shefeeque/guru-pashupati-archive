@@ -1,0 +1,86 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { countUsers, getDB, getUserByEmail } from '../lib/db';
+import {
+  SESSION_COOKIE,
+  audit,
+  clearFailures,
+  createSession,
+  pruneSessions,
+  rateLimited,
+  recordFailure,
+  verifyPassword,
+} from '../lib/auth';
+import type { APIRoute } from 'astro';
+
+const db = getDB(Astro);
+const hasUsers = (await countUsers(db)) > 0;
+if (!hasUsers) return Astro.redirect('/setup', 302);
+
+const errorCode = Astro.url.searchParams.get('error');
+const nextParam = Astro.url.searchParams.get('next') || '/';
+
+const ERRORS: Record<string, string> = {
+  bad: 'Email or password is incorrect.',
+  rate: 'Too many attempts. Wait a few minutes and try again.',
+  disabled: 'That account is disabled. Ask the owner to re-enable it.',
+  missing: 'Enter both your email and password.',
+};
+
+---
+
+<Layout title="Sign in — Guru Pashupati Research Hub" description="Private research hub.">
+  <div class="min-h-screen flex items-center justify-center px-6 py-16">
+    <div class="w-full max-w-sm">
+      <div class="flex items-center gap-3 mb-8">
+        <span class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-zinc-950 text-xl">☯</span>
+        <div class="leading-tight">
+          <div class="title-font text-lg tracking-tight">Guru Pashupati</div>
+          <div class="text-[11px] text-zinc-500">Research Hub · private</div>
+        </div>
+      </div>
+
+      <h1 class="title-font text-2xl tracking-tight mb-1">Sign in</h1>
+      <p class="text-xs text-zinc-500 mb-6">This archive is private. Use the account the owner created for you.</p>
+
+      {errorCode && ERRORS[errorCode] && (
+        <div class="mb-4 rounded-lg border border-red-900/60 bg-red-950/40 px-3 py-2 text-xs text-red-300">
+          {ERRORS[errorCode]}
+        </div>
+      )}
+
+      <form method="POST" action="/api/auth/login" class="space-y-3">
+        <input type="hidden" name="next" value={nextParam} />
+        <label class="block">
+          <span class="text-[11px] font-mono tracking-wider text-zinc-500">EMAIL</span>
+          <input
+            name="email"
+            type="email"
+            autocomplete="username"
+            required
+            autofocus
+            class="mt-1 w-full bg-zinc-900 border border-zinc-800 focus:border-zinc-600 rounded-lg px-3 py-2 text-sm outline-none"
+          />
+        </label>
+        <label class="block">
+          <span class="text-[11px] font-mono tracking-wider text-zinc-500">PASSWORD</span>
+          <input
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+            class="mt-1 w-full bg-zinc-900 border border-zinc-800 focus:border-zinc-600 rounded-lg px-3 py-2 text-sm outline-none"
+          />
+        </label>
+        <button class="w-full mt-2 px-3 py-2 rounded-lg bg-white text-zinc-950 text-sm font-medium hover:bg-zinc-200">
+          Sign in
+        </button>
+      </form>
+
+      <p class="mt-6 text-[11px] text-zinc-600 leading-relaxed">
+        No account? Ask the owner for an invite link. Sessions last 30 days; signing out ends yours
+        immediately.
+      </p>
+    </div>
+  </div>
+</Layout>
