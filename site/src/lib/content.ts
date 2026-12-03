@@ -1,4 +1,5 @@
 import dataset from '../../../data/videos_enriched.json';
+import catalogueData from '../../../data/catalogue.json';
 
 /**
  * Content layer for the SSR build.
@@ -183,3 +184,98 @@ export const CATEGORY_BLURB: Record<string, string> = {
   'Scriptures & Teachings': 'Bhagavad Gita, Puranas, Upanishads and other textual expositions.',
   'General / Other': 'Talks that did not match a theme strongly enough to be filed elsewhere.',
 };
+
+
+/* ------------------------------------------------------------------ *
+ * Catalogue layer — the TRI-2 source library (imported from the Dell
+ * Latitude program) merged with the local channel harvest by
+ * scripts/build_catalogue.py. `Video` records above are the subset we
+ * have actually transcribed; catalogue items are everything catalogued.
+ * ------------------------------------------------------------------ */
+
+export interface CatalogueItem {
+  id: string;
+  sl_id: string | null;
+  title: string;
+  url: string;
+  platform: string;
+  channel: string;
+  section: 'official' | 'official_hi' | 'third_party' | 'secondary' | 'platform';
+  kind: string;
+  ps: string;
+  evidence: 'A' | 'B' | 'C' | 'D';
+  published: string | null;
+  duration_seconds: number | null;
+  language: string;
+  language_raw: string;
+  topics: string[];
+  captions: string;
+  has_transcript: boolean;
+  video_id: string | null;
+  thumb: string | null;
+  views: number | null;
+  categories: string[];
+  is_short: boolean | null;
+  notes?: string;
+  library_missing?: boolean;
+}
+
+export const CATALOGUE: CatalogueItem[] = (catalogueData as any).items;
+export const CATALOGUE_SUMMARY = (catalogueData as any).summary as {
+  total: number;
+  youtube: number;
+  by_section: Record<string, number>;
+  by_evidence: Record<string, number>;
+  with_transcript: number;
+  library_rows: number;
+  library_missing: number;
+};
+
+const CATALOGUE_BY_ID = new Map(CATALOGUE.map((i) => [i.id, i]));
+
+export const SECTION_LABEL: Record<string, string> = {
+  official: 'Official channel',
+  official_hi: 'Trilok Akhada (Hindi)',
+  third_party: 'Third-party',
+  secondary: 'Clip / Short',
+  platform: 'Platform',
+};
+
+export const EVIDENCE_LEGEND: Record<string, string> = {
+  A: 'official channel or platform',
+  B: 'third-party item that clearly names and features him',
+  C: 'clip, re-edit or alias-only attribution',
+  D: 'unverified — treat with care',
+};
+
+export function getCatalogue(): CatalogueItem[] {
+  return CATALOGUE;
+}
+
+export function getCatalogueItem(id: string): CatalogueItem | undefined {
+  return CATALOGUE_BY_ID.get(id);
+}
+
+/** Catalogue rows that are not in the transcribed dataset, shaped like `Video`. */
+export function asVideo(item: CatalogueItem): Video {
+  return {
+    id: item.id,
+    title: item.title,
+    title_raw: item.title,
+    url: item.url,
+    thumbnail: item.thumb || '',
+    duration_seconds: item.duration_seconds,
+    duration_string: item.duration_seconds ? fmtClock(item.duration_seconds) : null,
+    upload_date: item.published,
+    view_count: item.views,
+    like_count: null,
+    description: item.notes || '',
+    tags: item.topics,
+    language: item.language === 'hi' ? 'Hindi' : item.language === 'en' ? 'English' : item.language,
+    categories: [],
+    playlists: [],
+    availability: 'public',
+    is_short: !!item.is_short,
+    has_transcript: false,
+  };
+}

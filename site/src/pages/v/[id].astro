@@ -1,13 +1,19 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
-import { getVideo, getTranscript, related, fmtViews, fmtDate, fmtClock, CAT_COLORS } from '../../lib/content';
+import { getVideo, getTranscript, related, fmtViews, fmtDate, fmtClock, CAT_COLORS, getCatalogueItem, asVideo, SECTION_LABEL, EVIDENCE_LEGEND } from '../../lib/content';
 import { getDB } from '../../lib/db';
 import { audit, newId } from '../../lib/auth';
 import type { APIRoute } from 'astro';
 
-const video = getVideo(Astro.params.id || '');
-if (!video) return new Response('Talk not found', { status: 404 });
+const id = Astro.params.id || '';
+const full = getVideo(id);
+const entry = getCatalogueItem(id);
+if (!full && !entry) return new Response('Talk not found', { status: 404 });
+
+// Catalogue-only rows have metadata but no transcript and no local harvest fields.
+const libraryOnly = !full && !!entry;
+const video = full ?? asVideo(entry!);
 
 const user = Astro.locals.user!;
 const db = getDB(Astro);
@@ -61,10 +67,30 @@ const schema = {
   <script type="application/ld+json" set:html={JSON.stringify(schema)} />
   <SiteHeader />
 
+  {libraryOnly && entry && (
+    <div class="max-w-6xl mx-auto px-6 pt-6">
+      <div class="rounded-xl border border-zinc-800 bg-zinc-900/60 px-4 py-3 text-[11px] leading-relaxed text-zinc-400 font-mono">
+        <span class="text-zinc-200">{entry.sl_id}</span> · {SECTION_LABEL[entry.section] || entry.section}
+        {entry.channel ? <> · <span class="text-zinc-300">{entry.channel}</span></> : null}
+        · evidence <span class="text-zinc-200">{entry.evidence}</span> ({EVIDENCE_LEGEND[entry.evidence]})
+        <div class="mt-1 text-zinc-500">
+          Catalogued in the TRI-2 source library, not yet transcribed on this hub — open the YouTube link for the recording.
+        </div>
+      </div>
+    </div>
+  )}
+
   <main class="max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 py-8">
     <article class="lg:col-span-8">
       <div class="text-[10px] font-mono tracking-[2px] text-emerald-400 mb-2">
-        {video.is_short ? 'SHORT' : 'TALK'} · {fmtDate(video.upload_date)} · {fmtViews(video.view_count)} VIEWS
+        {[
+          video.is_short ? 'SHORT' : libraryOnly ? (entry!.kind || 'record').toUpperCase() : 'TALK',
+          fmtDate(video.upload_date),
+          video.view_count != null ? `${fmtViews(video.view_count)} VIEWS` : null,
+          libraryOnly ? `EV ${entry!.evidence}` : null,
+        ]
+          .filter(Boolean)
+          .join(' · ')}
       </div>
       <div class="flex items-start gap-4">
         <h1 class="title-font text-2xl md:text-3xl leading-tight tracking-tight mb-4 flex-1">{video.title}</h1>

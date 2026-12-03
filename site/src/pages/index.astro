@@ -1,9 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
-import { getVideos, transcriptCount } from '../lib/content';
+import { CATALOGUE_SUMMARY, transcriptCount } from '../lib/content';
 
-const total = getVideos().length;
+const total = CATALOGUE_SUMMARY.total;
 const transcripts = transcriptCount();
 ---
 
@@ -16,9 +16,9 @@ const transcripts = transcriptCount();
       <div class="mb-6">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <div class="text-emerald-400 text-xs tracking-[2px] font-mono mb-1">PRIVATE ARCHIVE • {total} TALKS • {transcripts} TRANSCRIPTS</div>
+            <div class="text-emerald-400 text-xs tracking-[2px] font-mono mb-1">PRIVATE ARCHIVE • {total} RECORDS • {transcripts} TRANSCRIBED</div>
             <h2 class="title-font text-4xl tracking-tighter">Categorized resources for sadhana & understanding</h2>
-            <p class="text-zinc-400 mt-2 max-w-md">Your research copy of the channel: metadata, transcripts, tags and notes. Search with /.</p>
+            <p class="text-zinc-400 mt-2 max-w-md">Every catalogued recording: official channel, Hindi channel, interviews, clips — with transcripts where they exist. Search with /.</p>
           </div>
           <div id="stats" class="text-xs text-zinc-500 font-mono self-start sm:self-end"></div>
         </div>
@@ -41,6 +41,14 @@ const transcripts = transcriptCount();
         <div class="lg:col-span-7 flex flex-wrap gap-2 items-center" id="quick-filters">
           <!-- Language + Sort chips populated by JS -->
         </div>
+      </div>
+
+      <div class="mb-4">
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="text-xs text-zinc-400">SOURCE</div>
+          <a href="/sources" class="text-[10px] text-zinc-500 hover:text-zinc-300">provenance &amp; method &rarr;</a>
+        </div>
+        <div id="section-filters" class="flex flex-wrap gap-1.5"></div>
       </div>
 
       <div class="mb-4">
@@ -102,6 +110,7 @@ const transcripts = transcriptCount();
     let activePlaylists = new Set();
     let currentLang = null;
     let onlyTranscripts = false;
+    let activeSections = new Set();
     let currentView = 'grid';
     let currentSort = 'newest';
 
@@ -210,6 +219,40 @@ const transcripts = transcriptCount();
         plContainer.appendChild(btn);
       });
 
+      // Source sections
+      const sectionContainer = document.getElementById('section-filters');
+      if (sectionContainer) {
+        const counts = new Map<string, number>();
+        allVideos.forEach((v: any) => counts.set(v.section, (counts.get(v.section) || 0) + 1));
+        const meta: Record<string, { label: string; color: string }> = {
+          official: { label: 'Official channel', color: '#34d399' },
+          official_hi: { label: 'Trilok Akhada (Hindi)', color: '#fbbf24' },
+          third_party: { label: 'Third-party', color: '#60a5fa' },
+          secondary: { label: 'Clips & Shorts', color: '#a78bfa' },
+        };
+        sectionContainer.innerHTML = '';
+        ['official', 'official_hi', 'third_party', 'secondary']
+          .filter((s) => counts.has(s))
+          .forEach((section) => {
+            const m = meta[section];
+            const btn = document.createElement('button');
+            btn.className = 'px-3 py-1 text-xs rounded-full border border-zinc-700 hover:bg-zinc-900 transition-colors';
+            btn.style.color = m.color;
+            btn.textContent = `${m.label} · ${counts.get(section)}`;
+            btn.onclick = () => {
+              if (activeSections.has(section)) {
+                activeSections.delete(section);
+                btn.classList.remove('bg-zinc-800', 'border-zinc-500');
+              } else {
+                activeSections.add(section);
+                btn.classList.add('bg-zinc-800', 'border-zinc-500');
+              }
+              applyFilters();
+            };
+            sectionContainer.appendChild(btn);
+          });
+      }
+
       // Quick language + sort hint
       const quick = document.getElementById('quick-filters')!;
       quick.innerHTML = '';
@@ -274,11 +317,12 @@ const transcripts = transcriptCount();
 
       let filtered = allVideos.filter((v: any) => {
         if (q) {
-          const hay = [v.title, ...(v.categories || []), ...(v.playlists || []), v.description || ''].join(' ').toLowerCase();
+          const hay = [v.title, ...(v.categories || []), ...(v.playlists || []), ...(v.topics || []), v.channel || '', v.description || ''].join(' ').toLowerCase();
           if (!hay.includes(q)) return false;
         }
         if (currentLang && v.language !== currentLang) return false;
         if (onlyTranscripts && !v.has_transcript) return false;
+        if (activeSections.size > 0 && !activeSections.has(v.section)) return false;
         if (activeCategories.size > 0) {
           const hasCat = (v.categories || []).some((c: string) => activeCategories.has(c));
           if (!hasCat) return false;
@@ -364,11 +408,13 @@ const transcripts = transcriptCount();
                 <img src="${v.thumbnail}" alt="" loading="lazy"
                      class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity" />
                 ${dur ? `<span class="absolute bottom-1.5 right-1.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/80 text-zinc-200">${dur}</span>` : ''}
-                ${v.is_short ? `<span class="absolute top-1.5 left-1.5 text-[9px] font-mono px-1.5 py-0.5 rounded bg-red-600/90 text-white">SHORT</span>` : ''}
+                ${v.evidence ? `<span class="absolute top-1.5 left-1.5 text-[9px] font-mono px-1.5 py-0.5 rounded bg-black/80 text-zinc-300 border border-zinc-700" title="Evidence grade ${v.evidence}">${v.evidence}</span>` : ''}
+                ${v.is_short ? `<span class="absolute bottom-1.5 left-1.5 text-[9px] font-mono px-1.5 py-0.5 rounded bg-red-600/90 text-white">SHORT</span>` : ''}
                 ${v.has_transcript ? `<span class="absolute top-1.5 right-1.5 text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-600/90 text-white" title="Transcript available">TX</span>` : ''}
               </div>
               <div class="p-3 flex flex-col flex-1">
-                <h3 class="font-medium text-[13px] leading-snug line-clamp-2 mb-2" title="${esc(v.title)}">${esc(v.title)}</h3>
+                <h3 class="font-medium text-[13px] leading-snug line-clamp-2 mb-1" title="${esc(v.title)}">${esc(v.title)}</h3>
+                ${v.section && v.section !== 'official' ? `<div class="text-[10px] text-zinc-500 mb-1 truncate" title="${esc(v.channel || '')}">${esc(v.channel || '')}${v.sl_id ? ` · ${v.sl_id}` : ''}</div>` : ''}
                 <div class="flex flex-wrap gap-1 mb-2">${catsHtml}</div>
                 <div class="mt-auto flex items-center justify-between text-[10px] text-zinc-500 font-mono">
                   <span>${fmtDate(v.upload_date)}</span>
@@ -390,6 +436,7 @@ const transcripts = transcriptCount();
             <th class="py-2 pr-3">Views</th>
             <th class="py-2 pr-3">Duration</th>
             <th class="py-2 pr-3">Lang</th>
+            <th class="py-2 pr-3">Source</th>
             <th class="py-2">Categories</th>
           </tr></thead><tbody></tbody>`;
         const tbody = table.querySelector('tbody')!;
@@ -404,6 +451,7 @@ const transcripts = transcriptCount();
             <td class="py-2 pr-3 text-xs text-zinc-400 font-mono whitespace-nowrap">${v.view_count != null ? fmtViews(v.view_count) : ''}</td>
             <td class="py-2 pr-3 text-xs text-zinc-400 font-mono whitespace-nowrap">${dur}</td>
             <td class="py-2 pr-3 text-xs text-zinc-400">${v.language || ''}</td>
+            <td class="py-2 pr-3 text-xs text-zinc-500 whitespace-nowrap">${esc(v.section_label || '')}${v.evidence ? ` · ${v.evidence}` : ''}</td>
             <td class="py-2 text-xs text-zinc-500">${esc(cats)}</td>`;
           tbody.appendChild(tr);
         });
@@ -418,7 +466,8 @@ const transcripts = transcriptCount();
       const withViews = allVideos.filter((v: any) => v.view_count != null).length;
       const newest = allVideos.reduce((a: any, v: any) => ((v.upload_date || '') > (a || '') ? v.upload_date : a), '');
       const withTx = allVideos.filter((v: any) => v.has_transcript).length;
-      if (el) el.innerHTML = `${allVideos.length} videos • ${uniqueCats.size} categories • ${withTx} transcripts<br/>updated ${newest ? fmtDate(newest) : ''}`;
+      const official = allVideos.filter((v: any) => v.section === 'official').length;
+      if (el) el.innerHTML = `${allVideos.length} records • ${official} official • ${allVideos.length - official} beyond the main channel<br/>${withTx} transcribed • ${uniqueCats.size} categories • newest ${newest ? fmtDate(newest) : '—'}`;
     }
 
     function setView(mode: string) {

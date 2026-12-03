@@ -1,8 +1,10 @@
 # Guru Pashupati Research Hub
 
-Private, authenticated research workspace built on the complete Guru Pashupati YouTube archive
-(@gurupashupati) — 215 talks with metadata, cleaned transcripts (208 of them, 422k words),
-playlists and theme tags, plus per-user notes, bookmarks and curation.
+Private, authenticated research workspace covering **648 catalogued records** — 625 YouTube
+recordings (official channel, Hindi channel, third-party interviews, clips) of which 215 are fully
+harvested and 208 carry cleaned transcripts (422k words) — plus per-user notes, bookmarks and
+curation. Two layers feed it: the TRI-2 source library compiled on the Dell Latitude, and the local
+yt-dlp harvest. See `docs/provenance.md` for exactly what came from where.
 
 - **App**: `site/` — Astro SSR on Cloudflare Pages (worker) + Tailwind
 - **Data**: `data/` — dataset, transcripts, caches (imported at build time, never served as files)
@@ -61,7 +63,24 @@ dataset can be rebuilt offline; `playlist_cache/` stores playlist membership.
 ### Dataset fields (per video)
 
 `id, title, url, thumbnail, duration_seconds, duration_string, upload_date, view_count,
-like_count, description, tags, language, categories[], playlists[], availability, is_short`
+like_count, description, tags, language, categories[], playlists[], availability, is_short,
+has_transcript`
+
+### Catalogue layer (imported work)
+
+The 647-row source library from the Dell Latitude program is imported and merged with the harvest:
+
+```bash
+python3 scripts/import_source_library.py   # markdown → data/source_library.json (fails on id gaps)
+python3 scripts/build_catalogue.py         # → data/catalogue.json (648 records, merged)
+```
+
+Catalogue fields: `id, sl_id, title, url, platform, channel, section, kind, ps, evidence,
+published, duration_seconds, language, topics, captions, has_transcript, thumb, views, categories`.
+`section` ∈ official / official_hi / third_party / secondary / platform; `evidence` is the A–D
+attribution grade from the verification pass. `data/catalogue.json` is what `/api/videos` serves,
+so the grid covers every catalogued recording, while per-talk pages use the richer harvest where it
+exists and fall back to a catalogue-only view where it does not.
 
 ## Categorization
 
@@ -81,7 +100,9 @@ those need manual review, not more keywords.
 | `data/transcripts/<id>.json` | cleaned timestamped transcript (`t` seconds + text) | detail page transcript panel, in-page phrase search, timestamp deep links |
 | `data/transcripts_index.json` | `[id, full text]` pairs | offline search tooling (not shipped — 2 MB+) |
 | `data/playlists.json` + `playlist_cache/` | official playlists and membership | `/playlists/` page, playlist chips, playlist filter |
-| `data/videos_enriched.json` | the merged dataset (215 records) | archive grid, category pages, detail pages, sitemap |
+| `data/videos_enriched.json` | the merged dataset (215 records) | transcript panel, views, category pages |
+| `data/source_library.json` | 647 catalogued rows (TRI-2, evidence-graded) | imported by `build_catalogue.py` |
+| `data/catalogue.json` | 648 records: library ∪ harvest | `/api/videos` → archive grid, `/v/<id>/`, `/sources` |
 | `docs/taxonomy.md` | category keyword lists and rationale | category pages (`/c/<slug>/`) |
 | `data/clickup_task_map.json` | video id → ClickUp task id | not displayed (internal curation mirror) |
 | `site/dist/` | SSR worker bundle (dataset + transcripts inlined) | deployed to Cloudflare Pages |
@@ -101,6 +122,7 @@ assets.
 | `/account` | profile, change password, revoke other sessions | any member |
 | `/admin/users` | accounts, roles, invites, disable/enable | owner |
 | `/admin/audit` | append-only audit trail | editor, owner |
+| `/sources` | provenance: evidence grades, verification, transcript caveats | any member |
 | `/api/videos` | authenticated catalogue JSON for the grid | any member |
 | `/api/notes`, `/api/bookmarks`, `/api/account` | per-user writes | any member |
 | `/api/admin/users`, `/api/invite/<token>` | access management | owner / invite holder |

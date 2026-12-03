@@ -1,3 +1,4 @@
+_incoming/
 # Secrets
 .env
 .env.local
@@ -65,3 +66,7 @@ data/transcripts/raw/
 
 # OS
 .DS_Store
+
+# Local Cloudflare dev state (miniflare D1 with test accounts)
+site/.wrangler/
+**/.wrangler/

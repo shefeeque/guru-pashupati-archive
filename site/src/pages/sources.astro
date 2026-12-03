@@ -1,0 +1,116 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { CATALOGUE_SUMMARY, SECTION_LABEL, EVIDENCE_LEGEND, transcriptCount } from '../lib/content';
+
+const s = CATALOGUE_SUMMARY;
+const sections = Object.entries(s.by_section).sort((a, b) => b[1] - a[1]);
+const evidence = Object.entries(s.by_evidence).sort();
+const transcripts = transcriptCount();
+
+const pilotFindings = [
+  'Interview speaker attribution is the weak point — most flagged segments sit in long multi-speaker interviews.',
+  'Sanskrit and mantra recitation transcribes inconsistently and is sometimes truncated: those passages always need human review.',
+  'Auto-detected language tags in the source catalogue are unreliable and require listening to confirm.',
+];
+---
+
+<Layout title="Sources & method — Guru Pashupati Research Hub" description="How this catalogue was built, how each row is graded, and what has and has not been verified.">
+  <SiteHeader />
+
+  <main class="max-w-4xl mx-auto px-6 py-10">
+    <div class="text-[10px] font-mono tracking-[2px] text-emerald-400 mb-2">PROVENANCE</div>
+    <h1 class="title-font text-3xl tracking-tight mb-3">Sources &amp; method</h1>
+    <p class="text-sm text-zinc-400 leading-relaxed max-w-2xl">
+      This hub merges two independent bodies of work: a cataloguing programme run on the Dell
+      Latitude (TRI-2 discovery and TRI-3 verification), and the transcript and metadata harvest
+      built here. Rows are labelled, not interpreted — no teaching is summarised or attributed
+      anywhere in this archive.
+    </p>
+
+    <div class="grid sm:grid-cols-3 gap-3 my-8">
+      <div class="rounded-xl border border-zinc-800 p-4">
+        <div class="text-2xl font-mono">{s.total}</div>
+        <div class="text-[11px] text-zinc-500 mt-1">catalogued records</div>
+      </div>
+      <div class="rounded-xl border border-zinc-800 p-4">
+        <div class="text-2xl font-mono">{s.youtube}</div>
+        <div class="text-[11px] text-zinc-500 mt-1">YouTube recordings</div>
+      </div>
+      <div class="rounded-xl border border-zinc-800 p-4">
+        <div class="text-2xl font-mono">{transcripts}</div>
+        <div class="text-[11px] text-zinc-500 mt-1">transcripts in the hub</div>
+      </div>
+    </div>
+
+    <h2 class="text-xs font-mono tracking-[2px] text-zinc-500 mb-3">WHERE EACH ROW COMES FROM</h2>
+    <table class="w-full text-sm mb-10">
+      <thead>
+        <tr class="text-left text-[10px] uppercase tracking-wider text-zinc-500 border-b border-zinc-800">
+          <th class="py-2">Section</th><th class="py-2">Rows</th><th class="py-2">What it covers</th>
+        </tr>
+      </thead>
+      <tbody>
+        {sections.map(([key, count]) => (
+          <tr class="border-b border-zinc-800/70">
+            <td class="py-2 pr-4 text-zinc-300">{SECTION_LABEL[key] || key}</td>
+            <td class="py-2 pr-4 font-mono text-zinc-400">{count}</td>
+            <td class="py-2 text-xs text-zinc-500">
+              {key === 'official' && 'Every public item on @gurupashupati — talks, Shorts and live streams, oldest first.'}
+              {key === 'official_hi' && 'The Hindi channel @TrilokAkhada.'}
+              {key === 'third_party' && 'Interviews, podcasts, masterclasses and stage talks published by other channels.'}
+              {key === 'secondary' && 'Clips, Shorts, promos, re-edits and re-uploads — kept for completeness, not for study.'}
+              {key === 'platform' && 'Websites, social profiles and non-YouTube items.'}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+
+    <h2 class="text-xs font-mono tracking-[2px] text-zinc-500 mb-3">EVIDENCE GRADES</h2>
+    <p class="text-sm text-zinc-400 mb-3 max-w-2xl">
+      Every row carries a provisional grade. It records how firmly the item is tied to Guru
+      Pashupati, not how good the content is.
+    </p>
+    <div class="flex flex-wrap gap-2 mb-10">
+      {evidence.map(([grade, count]) => (
+        <div class="rounded-lg border border-zinc-800 px-3 py-2 text-xs">
+          <span class="font-mono text-zinc-200">{grade}</span>
+          <span class="text-zinc-500"> · {count} rows · {EVIDENCE_LEGEND[grade]}</span>
+        </div>
+      ))}
+    </div>
+
+    <h2 class="text-xs font-mono tracking-[2px] text-zinc-500 mb-3">WHAT WAS VERIFIED</h2>
+    <ul class="text-sm text-zinc-400 space-y-1.5 mb-10 list-disc pl-5">
+      <li>All 624 YouTube links resolve; published date and duration match the platform for every one.</li>
+      <li>13 attribution labels were corrected during the independent re-grade.</li>
+      <li>Two-channel coverage confirmed against the channel IDs, not against search results.</li>
+      <li>Local metadata (views, tags, descriptions, categories) is re-harvested with yt-dlp, so it can be refreshed.</li>
+    </ul>
+
+    <h2 class="text-xs font-mono tracking-[2px] text-zinc-500 mb-3">TRANSCRIPTS</h2>
+    <p class="text-sm text-zinc-400 leading-relaxed max-w-2xl mb-3">
+      The {transcripts} transcripts here are YouTube auto-captions, cleaned and re-segmented —
+      machine output, marked as such, with timestamps that deep-link into the video. Where a
+      recording has no caption track, the page says so instead of inventing text.
+    </p>
+    <p class="text-sm text-zinc-400 leading-relaxed max-w-2xl mb-3">
+      A separate pilot on the Dell Latitude transcribed 12.7 audio hours with a paid ASR service
+      (Sarvam Saaras v4) in both original and translated modes, and graded the results. Its
+      findings shape how transcripts should be produced at scale:
+    </p>
+    <ul class="text-sm text-zinc-400 space-y-1.5 mb-10 list-disc pl-5">
+      {pilotFindings.map((f) => <li>{f}</li>)}
+    </ul>
+
+    <h2 class="text-xs font-mono tracking-[2px] text-zinc-500 mb-3">WHAT THIS HUB DOES NOT DO</h2>
+    <ul class="text-sm text-zinc-400 space-y-1.5 mb-10 list-disc pl-5">
+      <li>It does not paraphrase teachings, extract doctrine or rank spiritual claims.</li>
+      <li>It does not host video or audio; every entry links to the original source.</li>
+      <li>It does not present machine transcripts as authoritative — they are labelled machine output.</li>
+    </ul>
+
+    <a href="/" class="text-xs font-mono text-emerald-400 hover:text-emerald-300">&larr; back to the archive</a>
+  </main>
+</Layout>
